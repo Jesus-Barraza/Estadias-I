@@ -1,0 +1,7 @@
+Características del programa:
+- Python
+
+Utiliza:
+- Pyside6
+- SQLite
+- Pyinstaller
