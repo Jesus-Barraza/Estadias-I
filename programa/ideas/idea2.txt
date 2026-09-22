@@ -1,0 +1,164 @@
+
+'''vistas y funciones normales'''
+'''
+#Introducción de usuarios
+cursor.execute("""
+    CREATE OR REPLACE PROCEDURE new_client(
+        v_cli_uuid TEXT,
+        v_cli_name TEXT,
+        v_cli_mail TEXT,
+        v_cli_phone TEXT
+    )
+    LANGUAGE sql
+    AS $$
+        INSERT INTO clients (cli_uuid, cli_name, cli_mail, cli_phone)
+        VALUES (v_cli_uuid, v_cli_name, v_cli_mail, v_cli_phone);
+    $$;""")
+conexion.commit()
+
+#Creación de licencias
+cursor.execute("""
+    CREATE OR REPLACE PROCEDURE new_license(
+        v_lic_id INTEGER,
+        v_fk_cli_uuid TEXT,
+        v_fk_cat_id INTEGER,
+        v_lic_mail TEXT,
+        v_lic_pass TEXT,
+        v_key TEXT,
+        v_start TEXT,
+        v_cad TEXT
+    )
+    LANGUAGE sql
+    AS $$
+        INSERT INTO licences (lic_id, fk_cli_uuid, fk_cat_id, lic_mail, lic_pass, key, start, cad)
+        VALUES (v_lic_id, v_fk_cli_uuid, v_fk_cat_id, v_lic_mail, v_lic_pass, v_key, v_start, v_cad);
+    $$;""")
+conexion.commit()
+
+#Modificación de clientes (por si cambian de número y tal)
+cursor.execute("""
+    CREATE OR REPLACE PROCEDURE mod_client(
+        v_cli_uuid TEXT,
+        v_cli_name TEXT,
+        v_cli_mail TEXT,
+        v_cli_phone TEXT
+    )
+    LANGUAGE sql
+    AS $$
+        UPDATE clients SET cli_name = v_cli_name, cli_mail = v_cli_mail, cli_phone = v_cli_phone
+        WHERE cli_uuid = v_cli_uuid;
+$$;""")
+
+#Modificación de la licencia completa
+cursor.execute("""
+    CREATE OR REPLACE PROCEDURE mod_license(
+        v_lic_id INTEGER,
+        v_fk_cli_uuid TEXT,
+        v_fk_cat_id INTEGER,
+        v_lic_mail TEXT,
+        v_lic_pass TEXT,
+        v_key TEXT,
+        v_start TEXT,
+        v_cad TEXT
+    )
+    LANGUAGE sql
+    AS $$
+        UPDATE licenses SET fk_cli_uuid = v_fk_cli_uuid, fk_cat_id = v_fk_cat_id, lic_mail = v_lic_mail, lic_pass = v_lic_pass, key = v_key, start = v_start, cad = v_cad
+        WHERE lic_id = v_lic_id;
+$$;""")
+
+#Modificación de la llave (este simplemente reduce el proceso enorme de la base de datos)
+cursor.execute("""
+    CREATE OR REPLACE PROCEDURE upd_license(
+        v_lic_id INTEGER,
+        v_key TEXT,
+        v_start TEXT,
+        v_cad TEXT
+    )
+    LANGUAGE sql
+    AS $$
+        UPDATE licenses SET key = v_key, start = v_start, cad = v_cad
+        WHERE lic_id = v_lic_id;
+$$;""")
+
+#Por si un cliente cancela el control de las licencias
+cursor.execute("""
+    CREATE OR REPLACE PROCEDURE del_client(
+        v_cli_uuid TEXT
+    )
+    LANGUAGE sql
+    AS $$
+        DELETE FROM clients
+        WHERE cli_uuid = v_cli_uuid;
+    $$;""")
+
+#Por si un cliente cancela una licencia en específico (diciendo que tiene más)
+cursor.execute("""
+    CREATE OR REPLACE PROCEDURE del_license(
+        v_lic_id INTEGER
+    )
+    LANGUAGE sql
+    AS $$
+        DELETE FROM licenses
+        WHERE lic_id = v_lic_id;
+    $$;""")
+
+#Vista de clientes
+cursor.execute("""
+    CREATE OR REPLACE FUNCTION all_clients()
+    RETURNS TABLE(
+        r_cli_name TEXT,
+    )
+    AS $$
+    BEGIN
+        RETURN QUERY
+        SELECT cli_name
+        FROM clients
+    END;
+    $$ LANGUAGE sql""")
+
+#Vista de un cliente en específico
+cursor.execute("""
+    CREATE OR REPLACE FUNCTION one_client(
+        v_cli_uuid
+    )
+    RETURNS TABLE(
+        r_cli_name TEXT,
+        r_cli_mail TEXT,
+        r_cli_phone TEXT
+    )
+    AS $$
+    BEGIN
+        RETURN QUERY
+        SELECT cli_name, cli_mail, cli_phone
+        FROM clients 
+        WHERE cli_uuid = v_cli_uuid
+    END;
+    $$ LANGUAGE sql""")
+
+#Compartimento de todas las licencias que posee
+cursor.execute("""
+    CREATE OR REPLACE FUNCTION all_licences(
+        v_cli_uuid
+    )
+    RETURNS TABLE(
+        r_cat_name TEXT,
+        r_cat_type TEXT,
+        r_lic_mail TEXT,
+        r_key TEXT,
+        r_start TEXT,
+        r_cad TEXT
+    )
+    AS $$
+    BEGIN
+        RETURN QUERY
+        SELECT ca.cat_name, ca.cat_type, l.lic_mail, l.key, l.start, l.cad
+        FROM licences AS l
+        WHERE c.cli_uuid = v_cli_uuid
+        JOIN clients AS c
+            ON c.cli_uuid = l.fk_cli_uuid
+        JOIN licenses_category AS ca
+            ON ca.cat_id = l.fk_cli_uuid
+    END;
+    $$ LANGUAGE sql""")
+'''

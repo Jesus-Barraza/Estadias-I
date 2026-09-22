@@ -1,0 +1,50 @@
+'''copias de las tablas (para protección legal de las licencias)'''
+'''
+#usuarios
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS c_users (
+        c_us_id INTEGER PRIMARY KEY,
+        c_us_name TEXT NOT NULL,
+        c_us_mail TEXT NOT NULL UNIQUE,
+        c_us_pass TEXT NOT NULL,
+        us_changes DATE NOT NULL DEFAULT (date('now', 'localtime'))
+    );""")
+conexion.commit()
+
+#clientes
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS c_clients (
+        c_cli_uuid TEXT PRIMARY KEY,
+        c_cli_name TEXT NOT NULL,
+        c_cli_mail TEXT UNIQUE,
+        c_cli_phone TEXT,
+        cli_changes DATE NOT NULL DEFAULT (date('now', 'localtime'))
+    );""")
+conexion.commit()
+
+#categoría de las licencias
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS c_licences_category (
+        c_cat_id INTEGER PRIMARY KEY,
+        c_cat_name TEXT NOT NULL,
+        c_num_us INTEGER NOT NULL,
+        c_desc TEXT,
+        cat_changes DATE NOT NULL DEFAULT (date('now', 'localtime'))
+    );""")
+conexion.commit()
+
+#licencias
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS c_licenses (
+        c_lic_id INTEGER PRIMARY KEY,
+        c_fk_cli_uuid TEXT NOT NULL,
+        c_fk_cat_id INTEGER NOT NULL,
+        c_lic_mail TEXT NOT NULL UNIQUE,
+        c_lic_pass TEXT NOT NULL,
+        c_key TEXT NOT NULL,
+        c_start TEXT NOT NULL,
+        c_cad TEXT NOT NULL,
+        lic_changes DATE NOT NULL DEFAULT (date('now', 'localtime'))
+    );""")
+conexion.commit()
+'''

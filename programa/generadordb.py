@@ -1,12 +1,4 @@
-#importaciones
-import sqlite3;
-
-#conexión
-conexion = sqlite3.connect("licencias.db")
-
-conexion.execute("PRAGMA foreign_keys = ON")
-
-cursor = conexion.cursor()
+from conexiondb import *
 
 '''Tablas'''
 #usuarios
@@ -31,9 +23,10 @@ conexion.commit()
 
 #categoría de las licencias
 cursor.execute("""
-    CREATE TABLE IF NOT EXISTS licences_category (
+    CREATE TABLE IF NOT EXISTS licenses_category (
         cat_id INTEGER PRIMARY KEY,
         cat_name TEXT NOT NULL,
+        cat_type TEXT NOT NULL,
         num_us INTEGER NOT NULL,
         desc TEXT
     );""")
@@ -48,20 +41,15 @@ cursor.execute("""
         lic_mail TEXT NOT NULL UNIQUE,
         lic_pass TEXT NOT NULL,
         key TEXT NOT NULL,
-        start TEXT NOT NULL,
+        start TEXT DEFAULT (date('now', 'localtime')),
         cad TEXT NOT NULL,
         CONSTRAINT fk_Clients 
             FOREIGN KEY (fk_cli_uuid) 
             REFERENCES clients(cli_uuid),
         CONSTRAINT fk_categories
             FOREIGN KEY (fk_cat_id)
-            REFERENCES licences_category(cat_id)
+            REFERENCES licenses_category(cat_id)
     );""")
 conexion.commit()
 
-'''vistas y procedimientos'''
-#próximamente
-
-
-conexion.commit()
 conexion.close()

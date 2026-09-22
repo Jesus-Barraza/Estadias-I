@@ -5,3 +5,4 @@ Utiliza:
 - Pyside6
 - SQLite
 - Pyinstaller
+- Argon2id
