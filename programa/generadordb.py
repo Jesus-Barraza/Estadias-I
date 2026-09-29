@@ -7,7 +7,8 @@ cursor.execute("""
         us_id INTEGER PRIMARY KEY,
         us_name TEXT NOT NULL,
         us_mail TEXT NOT NULL UNIQUE,
-        us_pass TEXT NOT NULL
+        us_pass TEXT NOT NULL,
+        admin INTEGER NOT NULL
     );""")
 conexion.commit()
 
@@ -28,7 +29,8 @@ cursor.execute("""
         cat_name TEXT NOT NULL,
         cat_type TEXT NOT NULL,
         num_us INTEGER NOT NULL,
-        desc TEXT
+        desc TEXT,
+        url TEXT NOT NULL
     );""")
 conexion.commit()
 
