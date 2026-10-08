@@ -1,4 +1,4 @@
-from conexiondb import *
+from programa.backend.db.conexiondb import *
 
 '''Tablas'''
 #usuarios
