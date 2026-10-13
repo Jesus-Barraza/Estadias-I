@@ -1,13 +1,13 @@
-from PySide6.QtWidgets import QApplication, QWidget  # type: ignore[import-not-found]
-from frontend.helloworld import *
+from PySide6.QtWidgets import QApplication, QMainWindow  # type: ignore[import-not-found]
+from frontend.start import Interface
 
-class App():
-    def __init__ (self, ventana):
-        Interface(ventana)
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        Interface(self)
 
 if __name__ == "__main__":
     app = QApplication([])
-    window = QWidget()
-    session = App(window)
+    window = MainWindow()
     window.show()
     app.exec()

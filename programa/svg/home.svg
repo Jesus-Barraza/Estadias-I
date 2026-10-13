@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 8.4666665 8.4666666"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="home.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#111111"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="11.01807"
+     inkscape:cx="9.4390401"
+     inkscape:cy="15.29306"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Capa 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <path
+       style="fill:none;stroke:#000000;stroke-width:0.452287"
+       d="M 4.1626674,0.32624312 C 3.8474398,0.33111046 3.357278,0.78038858 3.357278,0.78038858 L 0.98800191,2.9809789 c 0,0 -0.20479066,0.2280721 -0.26388148,0.3659334 -0.0590909,0.1378612 -0.0634954,0.4612947 -0.0634954,0.4612947 v 3.6186564 c 0,0 -0.0337625,0.387601 0.1360614,0.5574249 C 0.9665104,8.1541122 1.4345731,8.1189261 1.4345731,8.1189261 H 3.3370068 V 5.5472356 h 1.7877601 v 2.5716905 h 1.8298614 c 0,0 0.4675663,0.045802 0.6464462,-0.1346378 C 7.7799605,7.8038468 7.7772071,7.4268634 7.7772071,7.4268634 V 3.808207 c 0,0 0.00135,-0.2964851 -0.075565,-0.4612947 -0.076916,-0.1648096 -0.34768,-0.3659334 -0.34768,-0.3659334 L 4.9280562,0.78038858 c 0,0 -0.4501612,-0.4590128 -0.7653888,-0.45414546 z"
+       id="path2"
+       sodipodi:nodetypes="zcczcczcccccczcczccz" />
+  </g>
+</svg>

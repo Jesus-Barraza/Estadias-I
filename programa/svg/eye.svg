@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 8.4666665 8.4666666"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="eye.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#111111"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="15.581903"
+     inkscape:cx="10.172056"
+     inkscape:cy="19.606077"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Capa 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g2"
+       transform="translate(0.00878344,0.10650198)">
+      <path
+         style="fill:none;fill-opacity:0.5;stroke:#000000;stroke-width:0.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+         d="m 0.30016979,4.0703023 c 0,0 1.20938101,-2.2007709 3.84217331,-2.2332632 2.6327923,-0.032492 3.9862548,2.2572768 3.9862548,2.2572768"
+         id="path1"
+         sodipodi:nodetypes="czc" />
+      <path
+         style="fill:none;fill-opacity:0.5;stroke:#000000;stroke-width:0.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+         d="m 8.14893,4.1833604 c 0,0 -1.2093811,2.2007709 -3.8421734,2.2332632 C 1.6739643,6.4491156 0.3205018,4.1593468 0.3205018,4.1593468"
+         id="path1-5"
+         sodipodi:nodetypes="czc" />
+    </g>
+    <ellipse
+       style="fill:none;fill-opacity:0.5;stroke:#000000;stroke-width:0.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+       id="path2"
+       cx="4.2333331"
+       cy="4.2333331"
+       rx="1.819029"
+       ry="1.7710018" />
+  </g>
+</svg>
