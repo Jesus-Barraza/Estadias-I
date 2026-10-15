@@ -4,9 +4,9 @@
 <svg
    version="1.1"
    id="svg1"
-   width="531.97333"
-   height="317.98401"
-   viewBox="0 0 531.97333 317.98401"
+   width="398.98001pt"
+   height="187.48801pt"
+   viewBox="0 0 531.97336 249.98417"
    sodipodi:docname="utd-seeklogo.svg"
    inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
@@ -31,22 +31,23 @@
      inkscape:pageopacity="0"
      inkscape:pagecheckerboard="1"
      inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="2.4309399"
-     inkscape:cx="-129.37383"
-     inkscape:cy="158.992"
+     inkscape:zoom="1.21547"
+     inkscape:cx="283.42947"
+     inkscape:cy="143.56587"
      inkscape:window-width="1920"
      inkscape:window-height="991"
      inkscape:window-x="-9"
      inkscape:window-y="-9"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer-MC0">
+     inkscape:current-layer="layer-MC0"
+     inkscape:document-units="pt">
     <inkscape:page
        x="0"
        y="0"
        inkscape:label="1"
        id="page1"
-       width="531.97333"
-       height="317.98401"
+       width="531.97339"
+       height="249.98418"
        margin="20.149733 27.934668 33.908001 35.692665"
        bleed="0" />
   </sodipodi:namedview>
@@ -94,17 +95,5 @@
        d="m 0,0 18.191,35.283 c 0,0 18.475,1.821 36.693,-9.426 18.533,-11.44 22.294,-39.315 -6.477,-69.843 -47.064,-49.938 -144.823,-52.305 -144.823,-52.305 0,0 83.568,12.27 119.737,54.909 C 39.608,-22.182 31.457,-9.5 21,-4.042 10.904,1.228 0,0 0,0"
        style="fill:#f2bf49;fill-opacity:1;fill-rule:nonzero;stroke:none"
        transform="matrix(1.3333333,0,0,-1.3333333,401.28773,83.267867)" />
-    <text
-       id="text8"
-       xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,35.692667,248.0816)"><tspan
-         id="tspan8"
-         style="font-variant:normal;font-weight:700;font-stretch:normal;font-size:23.6695px;font-family:Arial;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="0"
-         y="0">UNIVERSIDAD TECNOLÓGICA</tspan><tspan
-         id="tspan9"
-         style="font-variant:normal;font-weight:700;font-stretch:normal;font-size:23.6695px;font-family:Arial;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="90.961891"
-         y="28.4034">DE DURANGO</tspan></text>
   </g>
 </svg>
