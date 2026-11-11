@@ -4,6 +4,7 @@ import uuid
 #from argon2 import PasswordHasher
 from importlib import import_module
 PasswordHasher = import_module("argon2").PasswordHasher
+from argon2.exceptions import VerifyMismatchError
 
 ph = PasswordHasher()
 
@@ -217,13 +218,28 @@ class Users():
             us_pass = cursor.fetchone()
 
             if not us_pass:
-                return False
-
-            ph.verify(us_pass[0], password)
-            return True
+                return False, "Correo o contraseña incorrectos"
+            
+            try:
+                ph.verify(us_pass[0], password)
+                return True, ""
+            except VerifyMismatchError:
+                return False, "Correo o contraseña incorrectos"
+            
         except Exception as e:
-            print("Error:", e)
-            return False
+            return False, f"Error: {e}"
+
+    def search_users():
+        try:
+            cursor.execute("SELECT * FROM users WHERE admin = 1")
+            exist = cursor.fetchall()
+
+            if not exist:
+                return False, ""
+
+            return True, ""
+        except Exception as e:
+            return True, f"Error: {e}"
 
 #Funciones de admin en usuarios
 class Admin():
@@ -235,10 +251,9 @@ class Admin():
             [us_name, us_mail, us_pass, admin]
             )
             conexion.commit()
-            return True
+            return True, ""
         except Exception as e:
-            print("Error:", e)
-            return False
+            return False, f"Error: {e}"
 
     @staticmethod
     def conceder_admin(us_id):

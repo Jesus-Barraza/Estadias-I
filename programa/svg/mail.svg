@@ -2,9 +2,9 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="32"
-   height="32"
-   viewBox="0 0 8.4666666 8.4666666"
+   width="48"
+   height="48"
+   viewBox="0 0 12.7 12.7"
    version="1.1"
    id="svg1"
    inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
@@ -24,9 +24,9 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
      showguides="true"
-     inkscape:zoom="16"
-     inkscape:cx="16.09375"
-     inkscape:cy="25.09375"
+     inkscape:zoom="8"
+     inkscape:cx="27.4375"
+     inkscape:cy="31.6875"
      inkscape:window-width="1920"
      inkscape:window-height="991"
      inkscape:window-x="-9"
@@ -40,20 +40,20 @@
      inkscape:groupmode="layer"
      id="layer1">
     <rect
-       style="fill:none;stroke:#000000;stroke-width:0.4;stroke-linecap:round"
+       style="fill:none;stroke:#000000;stroke-width:0.627392;stroke-linecap:round"
        id="rect1"
-       width="7.0467691"
-       height="4.7884073"
-       x="0.70994878"
-       y="1.8391297" />
+       width="11.052711"
+       height="7.5105171"
+       x="0.82364476"
+       y="2.5947413" />
     <path
-       style="fill:none;stroke:#000000;stroke-width:0.4;stroke-linecap:round"
-       d="M 0.71316704,1.9187589 4.2520753,4.334593 7.7429563,1.9187589"
+       style="fill:none;stroke:#000000;stroke-width:0.627392;stroke-linecap:round"
+       d="M 0.87003362,2.606889 6.4207376,6.3960745 11.896112,2.606889"
        id="path1"
        sodipodi:nodetypes="ccc" />
     <path
-       style="fill:#000000;fill-opacity:0.5;stroke:#000000;stroke-width:0.0135683;stroke-linecap:round"
-       d="m 1.1224424,1.989865 3.0512216,1.262e-4 3.1049648,0.00839 -3.0094044,2.2226257 z"
+       style="fill:#000000;fill-opacity:0.5;stroke:#000000;stroke-width:0.0212816;stroke-linecap:round"
+       d="m 1.5557506,2.7184174 4.7857776,1.98e-4 4.8700728,0.013159 -4.7201883,3.4861422 z"
        id="path6"
        sodipodi:nodetypes="ccccc" />
   </g>

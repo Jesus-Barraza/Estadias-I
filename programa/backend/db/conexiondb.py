@@ -11,7 +11,7 @@ try:
 except:
     print("La base de datos no se puede conectar, inténtalo de nuevo")
 
-
+'''
 #comprobar que todo esté bien
 cursor.execute("""
     SELECT name
@@ -20,3 +20,4 @@ cursor.execute("""
 """)
 
 print(cursor.fetchall())
+'''

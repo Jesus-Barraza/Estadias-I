@@ -1,0 +1,115 @@
+<mxfile host="65bd71144e">
+    <diagram id="ZaF3HHM-VEeVdY6uPKH3" name="Page-1">
+        <mxGraphModel dx="2022" dy="2031" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="650" width="900" x="-20" y="-10" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-19" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-1" style="edgeStyle=none;html=1;" target="rm9Ial1Vyta5PMDUyPZB-2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-1" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="Inicio" vertex="1">
+                    <mxGeometry height="80" width="120" x="115" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-20" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-2" style="edgeStyle=none;html=1;" target="rm9Ial1Vyta5PMDUyPZB-8">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Se compra de manera física la licencia" vertex="1">
+                    <mxGeometry height="60" width="120" x="115" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-24" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-3" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="rm9Ial1Vyta5PMDUyPZB-14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Se crea la cuenta" vertex="1">
+                    <mxGeometry height="60" width="120" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-22" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-4" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="rm9Ial1Vyta5PMDUyPZB-6">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-23" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-4" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="rm9Ial1Vyta5PMDUyPZB-3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-4" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="&lt;span style=&quot;color: rgb(63, 63, 63); text-decoration-line: inherit; background-color: transparent;&quot;&gt;¿El usuario ya tenía la cuenta creada?&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="80" width="166" x="91" y="340" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-27" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-5" style="edgeStyle=none;html=1;" target="rm9Ial1Vyta5PMDUyPZB-7" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&amp;nbsp;Se registra la licencia" vertex="1">
+                    <mxGeometry height="60" width="120" x="370" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-25" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-6" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="rm9Ial1Vyta5PMDUyPZB-14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Se anotan los datos de la cuenta ya existente" vertex="1">
+                    <mxGeometry height="60" width="120" x="230" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-28" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-7" style="edgeStyle=none;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="rm9Ial1Vyta5PMDUyPZB-9">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Se anota el tiempo de inicio y con la duración de la licencia se anota el tiempo de caducidad" vertex="1">
+                    <mxGeometry height="80" width="120" x="370" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-21" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-8" style="edgeStyle=none;html=1;" target="rm9Ial1Vyta5PMDUyPZB-4">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Se compra de manera física la licencia" vertex="1">
+                    <mxGeometry height="60" width="120" x="114" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-29" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-9" style="edgeStyle=none;html=1;" target="rm9Ial1Vyta5PMDUyPZB-17">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Cuando está por caducar la licencia, se contacta con el ciente" vertex="1">
+                    <mxGeometry height="60" width="120" x="370" y="365" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-31" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-10" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="rm9Ial1Vyta5PMDUyPZB-11">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-32" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-10" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="rm9Ial1Vyta5PMDUyPZB-12">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-10" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="¿El ciente decide renovar la licencia?" vertex="1">
+                    <mxGeometry height="80" width="166" x="613" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-33" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-11" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="rm9Ial1Vyta5PMDUyPZB-13">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Se renueva la licencia y comienza desde el paso de renovación" vertex="1">
+                    <mxGeometry height="60" width="120" x="520" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-34" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-12" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="rm9Ial1Vyta5PMDUyPZB-13">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Se cancela el trato y se borra el registro de la cuenta" vertex="1">
+                    <mxGeometry height="60" width="120" x="750" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-13" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="Fin" vertex="1">
+                    <mxGeometry height="80" width="120" x="636" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-14" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;aspect=fixed;" value="1" vertex="1">
+                    <mxGeometry height="80" width="80" x="135" y="550" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-26" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-16" style="edgeStyle=none;html=1;" target="rm9Ial1Vyta5PMDUyPZB-5">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-16" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;aspect=fixed;" value="1" vertex="1">
+                    <mxGeometry height="80" width="80" x="390" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-17" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;aspect=fixed;" value="2" vertex="1">
+                    <mxGeometry height="80" width="80" x="390" y="505" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-30" edge="1" parent="1" source="rm9Ial1Vyta5PMDUyPZB-18" style="edgeStyle=none;html=1;" target="rm9Ial1Vyta5PMDUyPZB-10">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-18" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;aspect=fixed;" value="2" vertex="1">
+                    <mxGeometry height="80" width="80" x="656" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="rm9Ial1Vyta5PMDUyPZB-35" parent="1" style="swimlane;" value="Diagrama del flujo del proceso de registro de licencia" vertex="1">
+                    <mxGeometry height="670" width="900" x="-20" y="-30" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

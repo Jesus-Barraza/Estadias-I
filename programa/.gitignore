@@ -1,2 +1,10 @@
+#carpetas
 /legal/
 */__pycache__/
+
+#copias
+*-copy.py
+*-copy2.py
+
+#archivo css (por motivos de edición)
+*.css
