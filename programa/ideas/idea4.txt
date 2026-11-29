@@ -1,0 +1,6 @@
+SELECT l.lic_id, ca.cat_name, ca.num_us, c.cli_name, l.cad
+FROM licenses AS l
+JOIN clients AS c ON c.cli_uuid = l.fk_cli_uuid
+JOIN licenses_category AS ca ON ca.cat_id = l.fk_cat_id
+WHERE (ca.cat_name || ' ' || CAST(ca.num_us AS TEXT)) LIKE '%' || ? || '%'
+ORDER BY l.cad DESC;

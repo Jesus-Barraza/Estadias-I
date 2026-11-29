@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )  # type: ignore[import-not-found]
 from PySide6.QtGui import QPixmap, QIcon # type: ignore[import-not-found]
 from .model.start_funct import validar_login, buscar_admin, new_register
+from .menu import Interfaz
 from pathlib import Path
 import webbrowser
 
@@ -21,7 +22,9 @@ class Interface():
         # Datos de la pantalla y abrir menu principal
         super().__init__()
         window.setWindowTitle("Programa de licencias")
-        window.resize(1920, 1080)
+        #window.setMaxumumSize(1920, 1080)
+        window.setMinimumSize(1280, 720)
+        #window.resize(1920, 1080)
         style_path = Path(__file__).resolve().parent / "style" / "start.qss"
         css = style_path.read_text(encoding="utf-8")
         window.setStyleSheet(css)
@@ -33,8 +36,8 @@ class Interface():
             self.show_subscreen(
                 window,
                 lambda screen: screen.registro(),
-                (800, 605),
-                (1195, 905),
+                (700, 550),
+                (1195, 800),
             )
 
     def mainmenu(self, window):
@@ -100,7 +103,7 @@ class Interface():
         # Abrir el inicio de sesión encima de la pantalla principal
         login.clicked.connect(
             lambda: self.show_subscreen(
-                window, lambda screen: screen.iniciar_sesion(), (470, 605), (705, 905)
+                window, lambda screen: screen.iniciar_sesion(window), (470, 605), (705, 905)
             )
         )
 
@@ -287,7 +290,7 @@ class Subscreen(QWidget):
         panel.setMaximumSize(*self.max_size)
         self.overlay_layout.addWidget(panel, alignment=Qt.AlignmentFlag.AlignCenter)
 
-    def iniciar_sesion(self):
+    def iniciar_sesion(self, window):
         # Configuración de la pantalla
         self.setWindowTitle("Iniciar sesión")
 
@@ -314,6 +317,8 @@ class Subscreen(QWidget):
         session_title = QLabel("Iniciar sesión", panel)
         session_title.setObjectName("session_title")
         session_title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+
+        #Layout del texto
         header_layout = QGridLayout()
         header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.setColumnStretch(0, 1)
@@ -429,6 +434,7 @@ class Subscreen(QWidget):
         # Botón de seguir
         button_login = QPushButton("Login", panel)
         button_login.setObjectName("button_login")
+        button_login.setDefault(True)
         button_login.setFixedSize(QSize(290, 75))
 
         #Texto de error (por si sale error)
@@ -444,7 +450,8 @@ class Subscreen(QWidget):
             contrasena = password.text().strip()
             verify = validar_login(correo, contrasena, err_text)
             if verify:
-                err_text.setText("La conexión fue exitosa")
+                self.close()
+                Interfaz(window)
 
         button_login.clicked.connect(lambda: login(mail, password, err_text))
 
@@ -483,6 +490,12 @@ class Subscreen(QWidget):
         panel_layout.addWidget(terms_title, 0, 1)
         panel_layout.setColumnMinimumWidth(2, close.width())
 
+        #Barra superior
+        separator = QFrame(panel)
+        separator.setObjectName("terms_separator")
+        separator.setFixedHeight(10)
+        panel_layout.addWidget(separator, 1, 0, 1, 3)
+
         #Texto (importado de un bloc de notas)
         legal_path = Path(__file__).resolve().parent.parent / "legal" / "terminos_condiciones.txt"
         text = legal_path.read_text(encoding="utf-8")
@@ -490,7 +503,14 @@ class Subscreen(QWidget):
         terms_text.setObjectName("terms_text")
         terms_text.setMarkdown(text)
         terms_text.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        panel_layout.addWidget(terms_text, 1, 0, 1, 3)
+
+        #Escroll de la barra de términos
+        policy_scrollbar = terms_text.verticalScrollBar()
+        policy_scrollbar.setObjectName("terms_scrollbar")
+        policy_scrollbar.style().unpolish(policy_scrollbar)
+        policy_scrollbar.style().polish(policy_scrollbar)
+        policy_scrollbar.setFixedWidth(18)
+        panel_layout.addWidget(terms_text, 2, 0, 2, 3)
 
         return self
 
@@ -505,7 +525,7 @@ class Subscreen(QWidget):
 
         #Layout del panel
         panel_layout = QGridLayout(panel)
-        panel_layout.setRowStretch(1, 1)
+        panel_layout.setRowStretch(2, 1)
         panel_layout.setColumnStretch(0, 0)
         panel_layout.setColumnStretch(1, 1)
 
@@ -522,10 +542,16 @@ class Subscreen(QWidget):
         # Título
         policy_title = QLabel("Políticas de privacidad", panel)
         policy_title.setObjectName("policy_title")
-        policy_title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        policy_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         panel_layout.addWidget(policy_title, 0, 1)
         panel_layout.setColumnMinimumWidth(2, close.width())
+
+        #Barra superior
+        separator = QFrame(panel)
+        separator.setObjectName("policy_separator")
+        separator.setFixedHeight(10)
+        panel_layout.addWidget(separator, 1, 0, 1, 3)
 
         #Texto (importado de un bloc de notas)
         legal_path = Path(__file__).resolve().parent.parent / "legal" / "privacidad.txt"
@@ -534,7 +560,15 @@ class Subscreen(QWidget):
         cond_text.setMarkdown(text)
         cond_text.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         cond_text.setObjectName("cond_text")
-        panel_layout.addWidget(cond_text, 1, 0, 1, 3)
+        cond_text.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+
+        #Escroll de la barra de políticas
+        policy_scrollbar = cond_text.verticalScrollBar()
+        policy_scrollbar.setObjectName("policy_scrollbar")
+        policy_scrollbar.style().unpolish(policy_scrollbar)
+        policy_scrollbar.style().polish(policy_scrollbar)
+        policy_scrollbar.setFixedWidth(18)
+        panel_layout.addWidget(cond_text, 2, 0, 1, 3)
 
         return self
 
@@ -550,7 +584,7 @@ class Subscreen(QWidget):
 
         #Layout del panel
         panel_layout = QVBoxLayout(panel)
-        panel_layout.setContentsMargins(40, 18, 40, 28)
+        panel_layout.setContentsMargins(24, 8, 24, 8)
         panel_layout.setSpacing(0)
 
         # Título
@@ -564,12 +598,12 @@ class Subscreen(QWidget):
         header_layout.setColumnStretch(2, 1)
         header_layout.addWidget(register_title, 0, 1)
         panel_layout.addLayout(header_layout)
-        panel_layout.addSpacing(28)
+        panel_layout.addSpacing(4)
 
         #Layout del formulario
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(0, 0, 0, 0)
-        form_layout.setSpacing(12)
+        form_layout.setSpacing(4)
 
         # Componentes del ususario
         #Imagen
@@ -581,7 +615,7 @@ class Subscreen(QWidget):
             raise RuntimeError(f"No se pudo cargar el logo: {user_path}")
         user_image.setPixmap(
             user_pix.scaled(
-                QSize(60, 55),
+                QSize(40, 38),
                 Qt.AspectRatioMode.KeepAspectRatio,
                 Qt.TransformationMode.SmoothTransformation,
             )
@@ -603,9 +637,8 @@ class Subscreen(QWidget):
         user = QLineEdit(panel)
         user.setObjectName("user")
         user.setMaxLength(75)
-        user.setFixedHeight(75)
+        user.setFixedHeight(50)
         form_layout.addWidget(user)
-        form_layout.addSpacing(12)
 
         # Componentes del correo electrónico
         #Imagen
@@ -617,7 +650,7 @@ class Subscreen(QWidget):
             raise RuntimeError(f"No se pudo cargar el logo: {mail_path}")
         mail_image.setPixmap(
             mail_pix.scaled(
-                QSize(60, 55),
+                QSize(40, 38),
                 Qt.AspectRatioMode.KeepAspectRatio,
                 Qt.TransformationMode.SmoothTransformation,
             )
@@ -639,9 +672,8 @@ class Subscreen(QWidget):
         mail = QLineEdit(panel)
         mail.setObjectName("mail")
         mail.setMaxLength(75)
-        mail.setFixedHeight(75)
+        mail.setFixedHeight(50)
         form_layout.addWidget(mail)
-        form_layout.addSpacing(12)
 
         # Componentes de contraseña
         #Imagen
@@ -653,7 +685,7 @@ class Subscreen(QWidget):
             raise RuntimeError(f"No se pudo cargar el logo: {pass_path}")
         pass_image.setPixmap(
             pass_pix.scaled(
-                QSize(60, 55),
+                QSize(40, 38),
                 Qt.AspectRatioMode.KeepAspectRatio,
                 Qt.TransformationMode.SmoothTransformation,
             )
@@ -675,26 +707,26 @@ class Subscreen(QWidget):
         password = QLineEdit(panel)
         password.setObjectName("password")
         password.setEchoMode(QLineEdit.EchoMode.Password)
-        password.setFixedHeight(75)
+        password.setFixedHeight(50)
 
         #Botón de privacidad
         show_btn = QPushButton("", panel)
         show_btn.setObjectName("show_btn")
-        show_btn.setFixedSize(QSize(55, 55))
+        show_btn.setFixedSize(QSize(45, 45))
         show_return_path = Path(__file__).resolve().parent.parent / "svg" / "eye.svg"
         hide_return_path = Path(__file__).resolve().parent.parent / "svg" /"eye_neg.svg"
         show_icon = QIcon(str(show_return_path))
         hide_icon = QIcon(str(hide_return_path))
         show_btn.setIcon(show_icon)
-        show_btn.setIconSize(QSize(45, 45))
+        show_btn.setIconSize(QSize(38, 38))
+
+        #Layout de la contraseña (LineEdit)
         password_layout = QGridLayout()
         password_layout.setContentsMargins(0, 0, 8, 0)
         password_layout.setSpacing(0)
         password_layout.addWidget(password, 0, 0)
         password_layout.addWidget(show_btn, 0, 0, alignment=Qt.AlignmentFlag.AlignRight)
         form_layout.addLayout(password_layout)
-        panel_layout.addLayout(form_layout)
-
         #Función del botón de privacidad
         def toggle_privacy():
             is_password_hidden = password.echoMode() == QLineEdit.EchoMode.Password
@@ -715,7 +747,7 @@ class Subscreen(QWidget):
             raise RuntimeError(f"No se pudo cargar el logo: {confirm_pass_path}")
         confirm_pass_image.setPixmap(
             confirm_pass_pix.scaled(
-                QSize(60, 55),
+                QSize(40, 38),
                 Qt.AspectRatioMode.KeepAspectRatio,
                 Qt.TransformationMode.SmoothTransformation,
             )
@@ -737,16 +769,16 @@ class Subscreen(QWidget):
         confirm_password = QLineEdit(panel)
         confirm_password.setObjectName("confirm_password")
         confirm_password.setEchoMode(QLineEdit.EchoMode.Password)
-        confirm_password.setFixedHeight(75)
+        confirm_password.setFixedHeight(50)
 
         #Botón de privacidad
         confirm_show_btn = QPushButton("", panel)
         confirm_show_btn.setObjectName("confirm_show_btn")
-        confirm_show_btn.setFixedSize(QSize(55, 55))
+        confirm_show_btn.setFixedSize(QSize(45, 45))
         confirm_show_btn.setIcon(show_icon)
-        confirm_show_btn.setIconSize(QSize(45, 45))
+        confirm_show_btn.setIconSize(QSize(38, 38))
         confirm_password_layout = QGridLayout()
-        confirm_password_layout.setContentsMargins(0, 0, 8, 15)
+        confirm_password_layout.setContentsMargins(0, 0, 8, 0)
         confirm_password_layout.setSpacing(0)
         confirm_password_layout.addWidget(confirm_password, 0, 0)
         confirm_password_layout.addWidget(confirm_show_btn, 0, 0, alignment=Qt.AlignmentFlag.AlignRight)
@@ -764,9 +796,10 @@ class Subscreen(QWidget):
         confirm_show_btn.clicked.connect(toggle_confirm_privacy)
 
         # Botón de seguir
-        button_register = QPushButton("register", panel)
+        button_register = QPushButton("Register", panel)
         button_register.setObjectName("button_register")
-        button_register.setFixedSize(QSize(290, 75))
+        button_register.setDefault(True)
+        button_register.setFixedSize(QSize(230, 50))
 
         #Texto de error (por si sale error)
         err_text = QLabel("", panel)

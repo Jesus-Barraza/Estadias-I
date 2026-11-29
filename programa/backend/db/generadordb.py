@@ -1,4 +1,4 @@
-from programa.backend.db.conexiondb import *
+from conexiondb import *
 
 '''Tablas'''
 #usuarios
@@ -30,7 +30,8 @@ cursor.execute("""
         cat_type TEXT NOT NULL,
         num_us INTEGER NOT NULL,
         desc TEXT,
-        url TEXT NOT NULL
+        url TEXT NOT NULL,
+        per INTEGER NOT NULL
     );""")
 conexion.commit()
 
@@ -40,7 +41,7 @@ cursor.execute("""
         lic_id INTEGER PRIMARY KEY,
         fk_cli_uuid TEXT NOT NULL,
         fk_cat_id INTEGER NOT NULL,
-        lic_mail TEXT NOT NULL UNIQUE,
+        lic_mail TEXT NOT NULL,
         lic_pass TEXT NOT NULL,
         key TEXT NOT NULL,
         start TEXT DEFAULT (date('now', 'localtime')),

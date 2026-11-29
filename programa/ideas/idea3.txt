@@ -1,0 +1,23 @@
+Parte 1: ajuste automático de ventana
+
+def ajustar_ventana(window):
+
+    available = window.screen().availableGeometry()
+    width = available.width()
+    height = available.height()
+
+    min_width = min(1280, int(width * 0.8))
+    min_height = min(720, int(height * 0.75))
+    max_width = int(width * 0.95)
+    max_height = int(height * 0.9)
+
+    window.setMinimumSize(min_width, min_height)
+    window.setMaximumSize(max_width, max_height)
+    window.resize(
+        min(max(int(width * 0.9), min_width), max_width),
+        min(max(int(height * 0.85), min_height), max_height),
+    )
+
+Parte 2: pantalla completa:
+
+window.showMaximized()

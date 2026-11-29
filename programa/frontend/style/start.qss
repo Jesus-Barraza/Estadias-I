@@ -99,7 +99,45 @@ QTextBrowser#terms_text, QTextBrowser#cond_text {
     text-align: justify;
     font-size: 12px;
     font-weight: normal;
-    border-top: 10px solid black;
+    background-color: #ffffff
+}
+
+QFrame#policy_separator, QFrame#terms_separator {
+    border: none;
+    background-color: black;
+}
+
+QScrollBar#policy_scrollbar:vertical, QScrollBar#terms_scrollbar:vertical {
+    width: 18px;
+    background-color: #e5e5e5;
+    border-left: 1px solid #999999;
+    margin: 0px;
+}
+
+QScrollBar#policy_scrollbar::handle:vertical, QScrollBar#terms_scrollbar::handle:vertical {
+    min-height: 40px;
+    background-color: #606060;
+    border-radius: 8px;
+}
+
+QScrollBar#policy_scrollbar::handle:vertical:hover,
+QScrollBar#terms_scrollbar::handle:vertical:hover {
+    background-color: #404040;
+}
+
+QScrollBar#policy_scrollbar::add-page:vertical,
+QScrollBar#policy_scrollbar::sub-page:vertical,
+QScrollBar#terms_scrollbar::add-page:vertical,
+QScrollBar#terms_scrollbar::sub-page:vertical {
+    background-color: #e5e5e5;
+    border: none;
+}
+
+QScrollBar#policy_scrollbar::add-line:vertical,
+QScrollBar#policy_scrollbar::sub-line:vertical,
+QScrollBar#terms_scrollbar::sub-line:vertical,
+QScrollBar#terms_scrollbar::add-line:vertical {
+    height: 0;
 }
 
 QPushButton#button_login, QPushButton#session_btn, QPushButton#about_btn, QPushButton#button_register {

@@ -1,0 +1,146 @@
+<mxfile host="65bd71144e">
+    <diagram id="MT8VlMS9K1Ak22dEC15q" name="Page-1">
+        <mxGraphModel dx="2186" dy="2000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-105" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="850" width="620" x="100" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-1" parent="1" style="shape=table;tableRender=collapsed;startSize=30;container=1;collapsible=0;childLayout=tableLayout;strokeColor=default;fontSize=16;" value="Usuarios" vertex="1">
+                    <mxGeometry height="310" width="190" x="150" y="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-2" parent="Mlk3eI1zFUW-6_FNm8kE-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=16;" value="" vertex="1">
+                    <mxGeometry height="100" width="190" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-3" parent="Mlk3eI1zFUW-6_FNm8kE-2" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;fontSize=16;align=left;" value="&amp;nbsp;- ID: int&lt;div&gt;&amp;nbsp;- nombre: str&lt;/div&gt;&lt;div&gt;&amp;nbsp;- correo: str&lt;/div&gt;&lt;div&gt;&amp;nbsp;- contraseña: str cifrado&lt;/div&gt;&lt;div&gt;&amp;nbsp;- admin: bool&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="100" width="190" as="geometry">
+                        <mxRectangle height="100" width="190" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-6" parent="Mlk3eI1zFUW-6_FNm8kE-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=16;" value="" vertex="1">
+                    <mxGeometry height="180" width="190" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-7" parent="Mlk3eI1zFUW-6_FNm8kE-6" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;fontSize=16;align=left;" value="&amp;nbsp;+ login(correo, contra)&lt;div&gt;&amp;nbsp;+ search_users()&lt;/div&gt;&lt;div&gt;- register(nombre, correo, contraseña, admin)&lt;/div&gt;&lt;div&gt;- conceder_admin(id)&lt;/div&gt;&lt;div&gt;- cambiar_contraseña (id, contraseña)&lt;/div&gt;&lt;div&gt;- retirar_usuario(id)&lt;/div&gt;&lt;div&gt;- mostrar_usuario()&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="180" width="190" as="geometry">
+                        <mxRectangle height="180" width="190" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-89" edge="1" parent="1" source="Mlk3eI1zFUW-6_FNm8kE-14" style="edgeStyle=none;html=1;endArrow=none;endFill=0;" target="Mlk3eI1zFUW-6_FNm8kE-19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-90" connectable="0" parent="Mlk3eI1zFUW-6_FNm8kE-89" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Utiliza&lt;/font&gt;" vertex="1">
+                    <mxGeometry relative="1" x="-0.0156" y="-2" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-99" connectable="0" parent="Mlk3eI1zFUW-6_FNm8kE-89" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="1" vertex="1">
+                    <mxGeometry relative="1" x="-0.8577" y="-1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-100" connectable="0" parent="Mlk3eI1zFUW-6_FNm8kE-89" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="1..." vertex="1">
+                    <mxGeometry relative="1" x="0.8519" y="-1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-14" parent="1" style="shape=table;tableRender=collapsed;startSize=30;container=1;collapsible=0;childLayout=tableLayout;strokeColor=default;fontSize=16;" value="Clientes" vertex="1">
+                    <mxGeometry height="280" width="190" x="490" y="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-15" parent="Mlk3eI1zFUW-6_FNm8kE-14" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=16;" value="" vertex="1">
+                    <mxGeometry height="90" width="190" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-16" parent="Mlk3eI1zFUW-6_FNm8kE-15" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;fontSize=16;align=left;" value="&amp;nbsp;- ID: UUID&lt;div&gt;&amp;nbsp;- nombre: str&lt;/div&gt;&lt;div&gt;&amp;nbsp;- correo: str&lt;/div&gt;&lt;div&gt;&amp;nbsp;- telefono: str&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="90" width="190" as="geometry">
+                        <mxRectangle height="90" width="190" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-17" parent="Mlk3eI1zFUW-6_FNm8kE-14" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=16;" value="" vertex="1">
+                    <mxGeometry height="160" width="190" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-18" parent="Mlk3eI1zFUW-6_FNm8kE-17" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;fontSize=16;align=left;" value="&amp;nbsp;+ anadir_cliente(nombre, correo, telefono)&lt;div&gt;&amp;nbsp;+ actualizar_cliente(uuid, nomnre, correo, telefono)&lt;/div&gt;&lt;div&gt;&amp;nbsp;+ cancelar_cliente(uuid)&lt;/div&gt;&lt;div&gt;&amp;nbsp;+ scroll_cliente()&lt;/div&gt;&lt;div&gt;&amp;nbsp;+ vista_cliente(uuid)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="160" width="190" as="geometry">
+                        <mxRectangle height="160" width="190" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-91" edge="1" parent="1" source="Mlk3eI1zFUW-6_FNm8kE-19" style="edgeStyle=none;html=1;endArrow=none;endFill=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="340.00000000000045" y="746.176470588236" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-92" connectable="0" parent="Mlk3eI1zFUW-6_FNm8kE-91" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Categoriza&lt;/font&gt;" vertex="1">
+                    <mxGeometry relative="1" x="0.0038" y="-1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-101" connectable="0" parent="Mlk3eI1zFUW-6_FNm8kE-91" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="1" vertex="1">
+                    <mxGeometry relative="1" x="0.9005" y="-1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-102" connectable="0" parent="Mlk3eI1zFUW-6_FNm8kE-91" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="0..." vertex="1">
+                    <mxGeometry relative="1" x="-0.8656" y="2" as="geometry">
+                        <mxPoint x="1" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-19" parent="1" style="shape=table;tableRender=collapsed;startSize=30;container=1;collapsible=0;childLayout=tableLayout;strokeColor=default;fontSize=16;" value="Licencias" vertex="1">
+                    <mxGeometry height="430" width="190" x="490" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-20" parent="Mlk3eI1zFUW-6_FNm8kE-19" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=16;" value="" vertex="1">
+                    <mxGeometry height="130" width="190" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-21" parent="Mlk3eI1zFUW-6_FNm8kE-20" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;fontSize=16;align=left;" value="&amp;nbsp;- ID: num&lt;div&gt;&amp;nbsp;- correo: str&lt;/div&gt;&lt;div&gt;&amp;nbsp;- contraseña: str cifrado&lt;/div&gt;&lt;div&gt;&amp;nbsp;- clave: str cifrado&lt;/div&gt;&lt;div&gt;&amp;nbsp;- inicio: fecha&lt;/div&gt;&lt;div&gt;&amp;nbsp;- caducidad: fecha&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="130" width="190" as="geometry">
+                        <mxRectangle height="130" width="190" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-22" parent="Mlk3eI1zFUW-6_FNm8kE-19" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=16;" value="" vertex="1">
+                    <mxGeometry height="270" width="190" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-23" parent="Mlk3eI1zFUW-6_FNm8kE-22" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;fontSize=16;align=left;" value="&amp;nbsp;+ crear_licencia (cliente.uuid, categoria.id, id, correo, contraseña, llave, inicio, caducidad)&lt;div&gt;+ actualizar_licencia (id, llave, inicio, caducidad)&lt;/div&gt;&lt;div&gt;+ modificar_licencia (id, cliente.uuid, categoria.id, correo, contraseña, clave, inicio, caducidad)&lt;/div&gt;&lt;div&gt;+ borrar_licencia(id)&lt;/div&gt;&lt;div&gt;+ mostrar_credenciales (id)&lt;/div&gt;&lt;div&gt;+scroll_licencia()&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="270" width="190" as="geometry">
+                        <mxRectangle height="270" width="190" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-94" edge="1" parent="1" source="Mlk3eI1zFUW-6_FNm8kE-1" style="edgeStyle=none;html=1;endArrow=none;endFill=0;dashed=1;" target="Mlk3eI1zFUW-6_FNm8kE-19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-95" connectable="0" parent="Mlk3eI1zFUW-6_FNm8kE-94" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Administra&lt;/font&gt;" vertex="1">
+                    <mxGeometry relative="1" x="-0.0133" y="-3" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-96" edge="1" parent="1" source="Mlk3eI1zFUW-6_FNm8kE-2" style="edgeStyle=none;html=1;dashed=1;endArrow=none;endFill=0;" target="Mlk3eI1zFUW-6_FNm8kE-14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-97" connectable="0" parent="Mlk3eI1zFUW-6_FNm8kE-96" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Sirve&lt;/font&gt;" vertex="1">
+                    <mxGeometry relative="1" x="0.008" y="-1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Mlk3eI1zFUW-6_FNm8kE-103" parent="1" style="swimlane;fontSize=16;" value="Diagrama de clase y objeto del programa de licencias" vertex="1">
+                    <mxGeometry height="850" width="620" x="100" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="2E7cSNVFpmz8mqYl3HiG-1" parent="Mlk3eI1zFUW-6_FNm8kE-103" style="shape=table;tableRender=collapsed;startSize=30;container=1;collapsible=0;childLayout=tableLayout;strokeColor=default;fontSize=16;" value="Categorías" vertex="1">
+                    <mxGeometry height="350" width="190" x="50" y="410" as="geometry"/>
+                </mxCell>
+                <mxCell id="2E7cSNVFpmz8mqYl3HiG-2" parent="2E7cSNVFpmz8mqYl3HiG-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=16;" value="" vertex="1">
+                    <mxGeometry height="120" width="190" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="2E7cSNVFpmz8mqYl3HiG-3" parent="2E7cSNVFpmz8mqYl3HiG-2" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;fontSize=16;align=left;" value="&amp;nbsp;- ID: int&lt;div&gt;&amp;nbsp;- nombre: str&lt;/div&gt;&lt;div&gt;&amp;nbsp;- numero_usuarios: num&lt;/div&gt;&lt;div&gt;&amp;nbsp;- descripcion: str&lt;/div&gt;&lt;div&gt;&amp;nbsp;- url: str&lt;/div&gt;&lt;div&gt;&amp;nbsp;- periodo: num&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="120" width="190" as="geometry">
+                        <mxRectangle height="120" width="190" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="2E7cSNVFpmz8mqYl3HiG-4" parent="2E7cSNVFpmz8mqYl3HiG-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=16;" value="" vertex="1">
+                    <mxGeometry height="200" width="190" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="2E7cSNVFpmz8mqYl3HiG-5" parent="2E7cSNVFpmz8mqYl3HiG-4" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;fontSize=16;align=left;" value="&amp;nbsp;+ crear_categoria (nombre, tipo, numero_usuarios, descripcion, url, periodo)&lt;div&gt;&amp;nbsp;+ modificar_categoria (id, nombre, tipo, numero_usuarios, descripcion, url, periodo)&lt;/div&gt;&lt;div&gt;&amp;nbsp;+ mostrar_categoria()&lt;/div&gt;&lt;div&gt;&amp;nbsp;+ scroll_categoria()&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="200" width="190" as="geometry">
+                        <mxRectangle height="200" width="190" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

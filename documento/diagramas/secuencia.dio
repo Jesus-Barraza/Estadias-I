@@ -1,0 +1,88 @@
+<mxfile host="65bd71144e">
+    <diagram id="uVcYDe20EIkF87gRzPcZ" name="Page-1">
+        <mxGraphModel dx="694" dy="875" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="bv-ka-detCidXNxzimye-39" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="|" vertex="1">
+                    <mxGeometry height="370" width="630" x="10" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Sistema" vertex="1">
+                    <mxGeometry height="60" width="120" x="240" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-14" edge="1" parent="1" source="bv-ka-detCidXNxzimye-25" style="edgeStyle=none;html=1;exitX=0;exitY=0.25;exitDx=0;exitDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="295" y="240" as="sourcePoint"/>
+                        <mxPoint x="52" y="240" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-11" parent="1" style="line;strokeWidth=4;direction=south;html=1;perimeter=backbonePerimeter;points=[];outlineConnect=0;dashed=1;" value="" vertex="1">
+                    <mxGeometry height="250" width="10" x="295" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Base de datos" vertex="1">
+                    <mxGeometry height="60" width="120" x="480" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-13" parent="1" style="line;strokeWidth=4;direction=south;html=1;perimeter=backbonePerimeter;points=[];outlineConnect=0;dashed=1;" value="" vertex="1">
+                    <mxGeometry height="250" width="10" x="535" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-15" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="menú de registro" vertex="1">
+                    <mxGeometry height="30" width="110" x="110" y="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-16" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;" value="Usuario" vertex="1">
+                    <mxGeometry height="60" width="30" x="40" y="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-17" parent="1" style="line;strokeWidth=4;direction=south;html=1;perimeter=backbonePerimeter;points=[];outlineConnect=0;dashed=1;" value="" vertex="1">
+                    <mxGeometry height="250" width="10" x="50" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-19" edge="1" parent="1" style="edgeStyle=none;html=1;entryX=-0.16;entryY=0.059;entryDx=0;entryDy=0;entryPerimeter=0;" target="bv-ka-detCidXNxzimye-25">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="56" y="200" as="sourcePoint"/>
+                        <mxPoint x="295" y="200" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Iniciar proceso de registrar categoría" vertex="1">
+                    <mxGeometry height="30" width="140" x="100" y="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-24" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Ingreso de datos de la categoría" vertex="1">
+                    <mxGeometry height="30" width="140" x="104" y="260" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="200" width="16" x="292" y="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-26" edge="1" parent="1" source="bv-ka-detCidXNxzimye-25" style="edgeStyle=none;html=1;entryX=0.007;entryY=0.7;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.931;exitY=0.592;exitDx=0;exitDy=0;exitPerimeter=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="305" y="310" as="sourcePoint"/>
+                        <mxPoint x="534" y="308" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-27" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Envío de los datos de categoría" vertex="1">
+                    <mxGeometry height="30" width="140" x="350" y="275" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="95" width="16" x="532" y="275" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-33" edge="1" parent="1" source="bv-ka-detCidXNxzimye-32" style="edgeStyle=none;html=1;exitX=0.097;exitY=0.839;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.042;entryY=0.832;entryDx=0;entryDy=0;entryPerimeter=0;" target="bv-ka-detCidXNxzimye-25">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="420" y="403" as="sourcePoint"/>
+                        <mxPoint x="310" y="350" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-35" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Confirmación y mensaje" vertex="1">
+                    <mxGeometry height="30" width="140" x="350" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-36" edge="1" parent="1" style="edgeStyle=none;html=1;exitX=0.097;exitY=0.839;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.042;entryY=0.832;entryDx=0;entryDy=0;entryPerimeter=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="286.5" y="385" as="sourcePoint"/>
+                        <mxPoint x="61.5" y="386" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-37" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="mensaje de confirmación" vertex="1">
+                    <mxGeometry height="30" width="140" x="102.5" y="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="bv-ka-detCidXNxzimye-38" parent="1" style="swimlane;whiteSpace=wrap;html=1;" value="Diagrama de estados del programa de licencias" vertex="1">
+                    <mxGeometry height="390" width="630" x="10" y="50" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
