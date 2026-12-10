@@ -1,9 +1,11 @@
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QEasingCurve, QSize, Qt, QVariantAnimation
+from PySide6.QtCore import QEvent, QEasingCurve, QSize, Qt, QVariantAnimation, QSettings
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QPushButton
 
+def dark_mode_enabled():
+    return QSettings().value("appearance/dark_mode", False, type=bool)
 
 class HoverIconButton(QPushButton):
     def __init__(self, text: str, normal_icon: Path, highlighted_icon: Path, parent=None):

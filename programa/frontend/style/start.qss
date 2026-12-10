@@ -205,6 +205,6 @@ QLineEdit#password {
     padding-right: 75px; 
 }
 
-QLineEdit#mail:focus, QLineEdit#password:focus {
+QLineEdit#mail:focus, QLineEdit#password:focus, QLineEdit#user:focus, QLineEdit#confirm_password:focus {
     border: 5px solid black;
 }

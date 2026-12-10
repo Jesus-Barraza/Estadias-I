@@ -13,7 +13,7 @@ def validar_login(correo, contrasena, err_text):
     if not correo or not contrasena:
         failtext += "\nIngresa tu correo y contraseña."
         err_text.setText(failtext)
-        return False
+        return False, False
 
     #Verificadores de la contraseña
     fail = False
@@ -68,19 +68,19 @@ def validar_login(correo, contrasena, err_text):
     #Fallo
     if fail:
         err_text.setText(failtext)
-        return False
+        return False, False
 
     # Si todo cumple        
-    verity, message = Users.login(correo, contrasena)
+    verity, is_admin = Users.login(correo, contrasena)
 
     if not verity:
-        failtext += f"\n {message}"
+        failtext += f"\n {is_admin}"
         err_text.setText(failtext)
-        return False
-    return True
+        return False, False
+    return True, is_admin
 
 def buscar_admin():
-    verity, message = Users.search_users()
+    verity, message = Users.search_admin()
 
     if message:
         return False, message

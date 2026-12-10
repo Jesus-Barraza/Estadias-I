@@ -1,5 +1,5 @@
 #Importaciones
-from PySide6.QtCore import QEvent, QSize, QDate, Qt  # type: ignore[import-not-found]
+from PySide6.QtCore import QEvent, QSize, QDate, Qt, QSettings  # type: ignore[import-not-found]
 from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
@@ -13,13 +13,23 @@ from PySide6.QtWidgets import (
     QCalendarWidget,
     QScrollArea,
 )  # type: ignore[import-not-found]
-from PySide6.QtGui import QPixmap, QIcon # type: ignore[import-not-found]
+from PySide6.QtGui import QIcon # type: ignore[import-not-found]
 from pathlib import Path
 from html import escape as escape_html
 from .component.comp_button import CompactIconTextButton
 from .component.select_combo import SelectComboBox
 from .component.upper_button import HoverIconButton
+from .component.themed_icon import themed_icon
 from .model.menu_funct import Clientes, Categorias, Licencias
+from .extras import Extras
+
+#Función para determinar el modo oscuro
+def dark_mode_enabled():
+    return QSettings().value("appearance/dark_mode", False, type=bool)
+
+def apply_theme(enabled):
+    style_name = "menu_dark.qss" if enabled else "menu.qss"
+    return Path(__file__).resolve().parent / "style" / style_name
 
 #Los 3 menús importantes (y configuración)
 class Interfaz():
@@ -29,9 +39,11 @@ class Interfaz():
         window.setWindowTitle("Programa de licencias")
         #window.setMaximumSize(1920, 1080)
         window.setMinimumSize(1280, 720)
-        style_path = Path(__file__).resolve().parent / "style" / "menu.qss"
+        self.dark_mode = dark_mode_enabled()
+        self.is_admin = bool(window.property("is_admin"))
+        style_path = apply_theme(self.dark_mode)
         css = style_path.read_text(encoding="utf-8")
-        svg_path = Path(__file__).resolve().parent.parent / "svg"
+        svg_path = Path(__file__).resolve().parent.parent / "resources" / "svg"
         for icon in ("selection_arrow_up.svg", "selection_arrow_down.svg"):
             css = css.replace(
                 f"programa/svg/{icon}",
@@ -61,7 +73,7 @@ class Interfaz():
         exit_button = QPushButton("")
         exit_button.setObjectName("exit_button")
         exit_button.setFixedSize(60, 60)
-        exit_path = Path(__file__).resolve().parent.parent / "svg" / "exit.svg"
+        exit_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "exit.svg"
         exit_button.setIcon(QIcon(str(exit_path)))
         exit_button.setIconSize(QSize(55, 55))
         uppest.addWidget(exit_button, alignment=Qt.AlignmentFlag.AlignLeft)
@@ -72,6 +84,7 @@ class Interfaz():
             from .start import Interface
 
             #Acciones
+            window.setProperty("is_admin", False)
             Interface(window)
         
         exit_button.clicked.connect(funcion_exit)
@@ -87,16 +100,15 @@ class Interfaz():
         #Botón de categoría
         category_button = QPushButton("")
         category_button.setObjectName("category_button")
-        category_path = Path(__file__).resolve().parent.parent / "svg" / "category.svg"
-        category_button.setIcon(QIcon(str(category_path)))
+        category_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "category.svg"
+        category_button.setIcon(themed_icon(category_path, self.dark_mode))
         category_button.setIconSize(QSize(55, 55))
         category_button.setFixedSize(60, 60)
         uppest.addWidget(category_button, alignment=Qt.AlignmentFlag.AlignRight)
 
         #Función del botón de categoría
         def category():
-            check, message = Categorias.crear_categoria()
-            print(message)
+            Extras(window, "category")
 
         category_button.clicked.connect(category)
 
@@ -104,20 +116,33 @@ class Interfaz():
         admin_button = QPushButton("")
         admin_button.setObjectName("admin_button")
         admin_button.setFixedSize(60, 60)
-        admin_path = Path(__file__).resolve().parent.parent / "svg" / "admin.svg"
-        admin_button.setIcon(QIcon(str(admin_path)))
+        admin_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "admin.svg"
+        admin_button.setIcon(themed_icon(admin_path, self.dark_mode))
         admin_button.setIconSize(QSize(55, 55))
+        admin_button.setVisible(self.is_admin)
         uppest.addWidget(admin_button, alignment=Qt.AlignmentFlag.AlignRight)
+
+        #Función del botón de admin
+        def admin():
+            Extras(window, "admin")
+
+        admin_button.clicked.connect(admin)
 
         #Botón de configuración
         settings_button = QPushButton("")
         settings_button.setObjectName("settings_button")
         settings_button.setFixedSize(60, 60)
-        settings_path = Path(__file__).resolve().parent.parent / "svg" / "settings.svg"
-        settings_button.setIcon(QIcon(str(settings_path)))
+        settings_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "settings.svg"
+        settings_button.setIcon(themed_icon(settings_path, self.dark_mode))
         settings_button.setIconSize(QSize(55, 55))
         uppest.addWidget(settings_button, alignment=Qt.AlignmentFlag.AlignRight)
         header.addWidget(uppest_frame)
+
+        #Función del botón de settings
+        def config():
+            Extras(window, "settings")
+
+        settings_button.clicked.connect(config)
 
         #Frame de la parte superior: los botones principales
         upper_frame = QHBoxLayout()
@@ -127,10 +152,12 @@ class Interfaz():
         upper_frame.setSpacing(5)
 
         #Botón de home
+        home_icon = Path(__file__).resolve().parent.parent / "resources" / "svg" / "home.svg"
+        home_white_icon = Path(__file__).resolve().parent.parent / "resources" / "svg" / "home_white.svg"
         home_button = HoverIconButton(
             "Home",
-            Path(__file__).resolve().parent.parent / "svg" / "home.svg",
-            Path(__file__).resolve().parent.parent / "svg" / "home_white.svg",
+            home_white_icon if self.dark_mode else home_icon,
+            home_white_icon if not self.dark_mode else home_icon,
         )
         home_button.setObjectName("home_button")
         if num == 1:
@@ -143,10 +170,12 @@ class Interfaz():
         home_button.clicked.connect(lambda: self.home(window))
 
         #Botón de clientes
+        clients_icon = Path(__file__).resolve().parent.parent / "resources" / "svg" / "clients.svg"
+        clients_white_icon = Path(__file__).resolve().parent.parent / "resources" / "svg" / "clients_white.svg"
         clients_button = HoverIconButton(
             "Clientes",
-            Path(__file__).resolve().parent.parent / "svg" / "clients.svg",
-            Path(__file__).resolve().parent.parent / "svg" / "clients_white.svg",
+            clients_white_icon if self.dark_mode else clients_icon,
+            clients_white_icon if not self.dark_mode else clients_icon,
         )
         clients_button.setObjectName("clients_button")
         if num == 2:
@@ -159,10 +188,12 @@ class Interfaz():
         clients_button.clicked.connect(lambda: self.clients(window))
 
         #Botón de Licencias
+        licences_icon = Path(__file__).resolve().parent.parent / "resources" / "svg" / "Licenses.svg"
+        licences_white_icon = Path(__file__).resolve().parent.parent / "resources" / "svg" / "licenses_white.svg"
         licences_button = HoverIconButton(
             "Licencias",
-            Path(__file__).resolve().parent.parent / "svg" / "Licenses.svg",
-            Path(__file__).resolve().parent.parent / "svg" / "licenses_white.svg",
+            licences_white_icon if self.dark_mode else licences_icon,
+            licences_white_icon if not self.dark_mode else licences_icon,
         )
         licences_button.setObjectName("licences_button")
         if num == 3:
@@ -238,7 +269,7 @@ class Interfaz():
                 update_btn = CompactIconTextButton()
                 update_btn.setText("Actualizar")
                 update_btn.setObjectName("update_btn")
-                update_path = Path(__file__).resolve().parent.parent / "svg" / "update.svg"
+                update_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "update.svg"
                 update_btn.setIcon(QIcon(str(update_path)))
                 update_btn.setIconSize(QSize(50, 50))
                 update_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -258,7 +289,7 @@ class Interfaz():
                 modify_btn = CompactIconTextButton()
                 modify_btn.setText("Editar")
                 modify_btn.setObjectName("modify_btn")
-                modify_path = Path(__file__).resolve().parent.parent / "svg" / "modify.svg"
+                modify_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "modify.svg"
                 modify_btn.setIcon(QIcon(str(modify_path)))
                 modify_btn.setIconSize(QSize(50, 50))
                 modify_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -281,7 +312,7 @@ class Interfaz():
                 delete_btn = CompactIconTextButton()
                 delete_btn.setText("Borrar")
                 delete_btn.setObjectName("delete_btn")
-                delete_path = Path(__file__).resolve().parent.parent / "svg" / "trash_can.svg"
+                delete_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "trash_can.svg"
                 delete_btn.setIcon(QIcon(str(delete_path)))
                 delete_btn.setIconSize(QSize(50, 50))
                 delete_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -360,19 +391,22 @@ class Interfaz():
 
             clients_lic_text = QLabel(client[1])
             clients_lic_text.setObjectName("p1")
-            ind_clients_frame.addWidget(clients_lic_text, alignment=Qt.AlignmentFlag.AlignLeft)
+            ind_clients_frame.addWidget(
+                clients_lic_text, 1, alignment=Qt.AlignmentFlag.AlignLeft
+            )
 
             action_clients = QHBoxLayout()
+            action_clients.setContentsMargins(0, 0, 0, 0)
             action_clients.setSpacing(12)
 
             update_btn = CompactIconTextButton()
             update_btn.setText("Ver")
             update_btn.setObjectName("see_btn")
-            update_path = Path(__file__).resolve().parent.parent / "svg" / "eye_white.svg"
+            update_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "eye_white.svg"
             update_btn.setIcon(QIcon(str(update_path)))
             update_btn.setIconSize(QSize(50, 50))
             update_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-            action_clients.addWidget(update_btn, alignment=Qt.AlignmentFlag.AlignRight)
+            action_clients.addWidget(update_btn)
 
             def see(cli_uuid):
                 self.show_subscreen(
@@ -389,11 +423,11 @@ class Interfaz():
             modify_btn = CompactIconTextButton()
             modify_btn.setText("Editar")
             modify_btn.setObjectName("modify_btn")
-            modify_path = Path(__file__).resolve().parent.parent / "svg" / "modify.svg"
+            modify_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "modify.svg"
             modify_btn.setIcon(QIcon(str(modify_path)))
             modify_btn.setIconSize(QSize(50, 50))
             modify_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-            action_clients.addWidget(modify_btn, alignment=Qt.AlignmentFlag.AlignRight)
+            action_clients.addWidget(modify_btn)
 
             def modify(cli_uuid):
                 self.show_subscreen(
@@ -406,11 +440,11 @@ class Interfaz():
             delete_btn = CompactIconTextButton()
             delete_btn.setText("Borrar")
             delete_btn.setObjectName("delete_btn")
-            delete_path = Path(__file__).resolve().parent.parent / "svg" / "trash_can.svg"
+            delete_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "trash_can.svg"
             delete_btn.setIcon(QIcon(str(delete_path)))
             delete_btn.setIconSize(QSize(50, 50))
             delete_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-            action_clients.addWidget(delete_btn, alignment=Qt.AlignmentFlag.AlignRight)
+            action_clients.addWidget(delete_btn)
 
             def delete(uuid):
                 Clientes.eliminar_cliente(uuid)
@@ -565,7 +599,7 @@ class Interfaz():
         add_clients_btn = CompactIconTextButton()
         add_clients_btn.setText("Agregar")
         add_clients_btn.setObjectName("create")
-        add_clients_path = Path(__file__).resolve().parent.parent / "svg" / "add_client.svg"
+        add_clients_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "add_client.svg"
         add_clients_btn.setIcon(QIcon(str(add_clients_path)))
         add_clients_btn.setIconSize(QSize(50, 50))
         add_clients_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -597,7 +631,7 @@ class Interfaz():
         search_btn = QPushButton()
         search_btn.setObjectName("search_btn")
         search_btn.setFixedSize(QSize(55, 55))
-        search_path = Path(__file__).resolve().parent.parent / "svg" / "search.svg"
+        search_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "search.svg"
         search_btn.setIcon(QIcon(str(search_path)))
         search_btn.setIconSize(QSize(50, 50))
         search_layout.addWidget(search_btn, 0, 0, alignment=Qt.AlignmentFlag.AlignRight)
@@ -672,7 +706,7 @@ class Interfaz():
         add_licenses_btn = CompactIconTextButton()
         add_licenses_btn.setText("Agregar")
         add_licenses_btn.setObjectName("create")
-        add_licenses_path = Path(__file__).resolve().parent.parent / "svg" / "add_licence.svg"
+        add_licenses_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "add_licence.svg"
         add_licenses_btn.setIcon(QIcon(str(add_licenses_path)))
         add_licenses_btn.setIconSize(QSize(50, 50))
         add_licenses_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -705,7 +739,7 @@ class Interfaz():
         search_btn = QPushButton()
         search_btn.setObjectName("search_btn")
         search_btn.setFixedSize(QSize(55, 55))
-        search_path = Path(__file__).resolve().parent.parent / "svg" / "search.svg"
+        search_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "search.svg"
         search_btn.setIcon(QIcon(str(search_path)))
         search_btn.setIconSize(QSize(50, 50))
         search_layout.addWidget(search_btn, 0, 0, alignment=Qt.AlignmentFlag.AlignRight)
@@ -942,8 +976,8 @@ class Subpantalla(QWidget):
         show_btn = QPushButton(panel)
         show_btn.setObjectName("show_btn")
         show_btn.setFixedSize(QSize(45, 45))
-        show_return_path = Path(__file__).resolve().parent.parent / "svg" / "eye.svg"
-        hide_return_path = Path(__file__).resolve().parent.parent / "svg" /"eye_neg.svg"
+        show_return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "eye.svg"
+        hide_return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" /"eye_neg.svg"
         show_icon = QIcon(str(show_return_path))
         hide_icon = QIcon(str(hide_return_path))
         show_btn.setIcon(show_icon)
@@ -973,11 +1007,17 @@ class Subpantalla(QWidget):
 
         show_btn.clicked.connect(toggle_privacy)
 
+        #Layout para los botones
+        action = QHBoxLayout()
+        action.setContentsMargins(0, 0, 0, 0)
+        action.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        action.setSpacing(20)
+
         #Botón de cancelar
         cancel = QPushButton("Cancelar")
         cancel.setObjectName("cancel_btn")
-        cancel.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(cancel, 5, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        cancel.setFixedSize(QSize(400, 80))
+        action.addWidget(cancel, alignment=(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom))
 
         #Función del botón de cancelar
         cancel.clicked.connect(lambda: self.close())
@@ -985,8 +1025,8 @@ class Subpantalla(QWidget):
         #Botón de seguir
         after = QPushButton("Siguiente")
         after.setObjectName("create_btn")
-        after.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(after, 5, 1, alignment=Qt.AlignmentFlag.AlignCenter)
+        after.setFixedSize(QSize(400, 80))
+        action.addWidget(after, alignment=(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom))
 
         #Función del botón de seguir
         def conexion(uuid, id, mail, passw):
@@ -1011,6 +1051,8 @@ class Subpantalla(QWidget):
             
         after.clicked.connect(lambda: conexion(owner, category, mail, password))
 
+        panel_layout.addLayout(action, 5, 0, 5, 2)
+
     def crearLicPt2 (self, client, category, email, password, on_success=None):
         # Configuración de la pantalla
         self.setWindowTitle("Crear licencia")
@@ -1032,7 +1074,7 @@ class Subpantalla(QWidget):
         back_btn = QPushButton()
         back_btn.setObjectName("back_btn")
         back_btn.setFixedSize(QSize(80, 80))
-        back_path = Path(__file__).resolve().parent.parent / "svg" / "back_arrow.svg"
+        back_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "back_arrow.svg"
         back_btn.setIcon(QIcon(str(back_path)))
         back_btn.setIconSize(QSize(75, 75))
         
@@ -1124,7 +1166,7 @@ class Subpantalla(QWidget):
         startcal_btn = QPushButton(panel)
         startcal_btn.setObjectName("cal_btn")
         startcal_btn.setFixedSize(QSize(45, 45))
-        cal_path = Path(__file__).resolve().parent.parent / "svg" / "calendar.svg"
+        cal_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "calendar.svg"
         startcal_btn.setIcon(QIcon(str(cal_path)))
         startcal_btn.setIconSize(QSize(40, 40))
 
@@ -1160,7 +1202,7 @@ class Subpantalla(QWidget):
         endcal_btn = QPushButton(panel)
         endcal_btn.setObjectName("cal_btn")
         endcal_btn.setFixedSize(QSize(45, 45))
-        cal_path = Path(__file__).resolve().parent.parent / "svg" / "calendar.svg"
+        cal_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "calendar.svg"
         endcal_btn.setIcon(QIcon(str(cal_path)))
         endcal_btn.setIconSize(QSize(40, 40))
 
@@ -1210,11 +1252,17 @@ class Subpantalla(QWidget):
         startcal_btn.clicked.connect(toggle_startdate)
         endcal_btn.clicked.connect(toggle_enddate)
 
+        #Layout para los botones
+        action = QHBoxLayout()
+        action.setContentsMargins(0, 0, 0, 0)
+        action.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        action.setSpacing(20)
+
         #Botón de cancelar
         cancel = QPushButton("Cancelar")
         cancel.setObjectName("cancel_btn")
-        cancel.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(cancel, 6, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        cancel.setFixedSize(QSize(400, 80))
+        action.addWidget(cancel, alignment=Qt.AlignmentFlag.AlignCenter)
 
         #Función del botón de cancelar
         cancel.clicked.connect(lambda: self.close())
@@ -1222,15 +1270,14 @@ class Subpantalla(QWidget):
         #Botón de seguir
         after = QPushButton("Crear")
         after.setObjectName("create_btn")
-        after.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(after, 6, 2, alignment=Qt.AlignmentFlag.AlignCenter)
+        after.setFixedSize(QSize(400, 80))
+        action.addWidget(after, alignment=Qt.AlignmentFlag.AlignCenter)
 
         #Función del botón de seguir
         def conexion(code, register, finish):
             key = code.text().strip()
             start = register.text().strip()
             end = finish.text().strip()
-            print(start, end)
             verify, message = Licencias.crear_licencia2(client, category, email, password, key, start, end)
 
             if verify:
@@ -1241,6 +1288,8 @@ class Subpantalla(QWidget):
             print(message)
 
         after.clicked.connect(lambda: conexion(key, startdate, enddate))
+
+        panel_layout.addLayout(action, 6, 0, 6, 3)
 
     def actualizarLic(self, identity, on_success=None):
         # Configuración de la pantalla
@@ -1277,7 +1326,7 @@ class Subpantalla(QWidget):
             login_text = "INICIAR SESIÓN"
         instruction = QLabel(
             f"Para actualizar la licencia de {escape_html(Clientes.nombre_cliente(list[0]))},<br>"
-            f"es requerido que {login_text} en la página de la<br>"
+            f"es requerido {login_text} en la página de la<br>"
             f"licencia {escape_html(Categorias.nombre_categoria(list[1]))} para poder introducir la licencia"
         )
         instruction.setObjectName("l1")
@@ -1331,7 +1380,7 @@ class Subpantalla(QWidget):
         startcal_btn = QPushButton(panel)
         startcal_btn.setObjectName("cal_btn")
         startcal_btn.setFixedSize(QSize(45, 45))
-        cal_path = Path(__file__).resolve().parent.parent / "svg" / "calendar.svg"
+        cal_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "calendar.svg"
         startcal_btn.setIcon(QIcon(str(cal_path)))
         startcal_btn.setIconSize(QSize(40, 40))
 
@@ -1368,7 +1417,7 @@ class Subpantalla(QWidget):
         endcal_btn = QPushButton(panel)
         endcal_btn.setObjectName("cal_btn")
         endcal_btn.setFixedSize(QSize(45, 45))
-        cal_path = Path(__file__).resolve().parent.parent / "svg" / "calendar.svg"
+        cal_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "calendar.svg"
         endcal_btn.setIcon(QIcon(str(cal_path)))
         endcal_btn.setIconSize(QSize(40, 40))
 
@@ -1418,11 +1467,17 @@ class Subpantalla(QWidget):
         startcal_btn.clicked.connect(toggle_startdate)
         endcal_btn.clicked.connect(toggle_enddate)
 
+        #Layout para los botones
+        action = QHBoxLayout()
+        action.setContentsMargins(0, 0, 0, 0)
+        action.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        action.setSpacing(20)        
+
         #Botón de cancelar
         cancel = QPushButton("Cancelar")
         cancel.setObjectName("cancel_btn")
-        cancel.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(cancel, 6, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        cancel.setFixedSize(QSize(400, 80))
+        action.addWidget(cancel, alignment=Qt.AlignmentFlag.AlignCenter)
 
         #Función del botón de cancelar
         cancel.clicked.connect(lambda: self.close())
@@ -1430,8 +1485,10 @@ class Subpantalla(QWidget):
         #Botón de actualizar
         after = QPushButton("Actualizar")
         after.setObjectName("actualizar_btn")
-        after.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(after, 6, 1, alignment=Qt.AlignmentFlag.AlignCenter)
+        after.setFixedSize(QSize(400, 80))
+        action.addWidget(after, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        panel_layout.addLayout(action, 6, 0, 6, 2, alignment=(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom))
 
         #Función del botón de actualizar
         def actualizar(licence, key, startdate, enddate):
@@ -1544,8 +1601,8 @@ class Subpantalla(QWidget):
         show_btn = QPushButton(panel)
         show_btn.setObjectName("show_btn")
         show_btn.setFixedSize(QSize(45, 45))
-        show_return_path = Path(__file__).resolve().parent.parent / "svg" / "eye.svg"
-        hide_return_path = Path(__file__).resolve().parent.parent / "svg" / "eye_neg.svg"
+        show_return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "eye.svg"
+        hide_return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "eye_neg.svg"
         show_icon = QIcon(str(show_return_path))
         hide_icon = QIcon(str(hide_return_path))
         show_btn.setIcon(show_icon)
@@ -1609,7 +1666,7 @@ class Subpantalla(QWidget):
         startcal_btn = QPushButton(panel)
         startcal_btn.setObjectName("cal_btn")
         startcal_btn.setFixedSize(QSize(45, 45))
-        cal_path = Path(__file__).resolve().parent.parent / "svg" / "calendar.svg"
+        cal_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "calendar.svg"
         startcal_btn.setIcon(QIcon(str(cal_path)))
         startcal_btn.setIconSize(QSize(40, 40))
 
@@ -1646,7 +1703,7 @@ class Subpantalla(QWidget):
         endcal_btn = QPushButton(panel)
         endcal_btn.setObjectName("cal_btn")
         endcal_btn.setFixedSize(QSize(45, 45))
-        cal_path = Path(__file__).resolve().parent.parent / "svg" / "calendar.svg"
+        cal_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "calendar.svg"
         endcal_btn.setIcon(QIcon(str(cal_path)))
         endcal_btn.setIconSize(QSize(40, 40))
 
@@ -1696,11 +1753,17 @@ class Subpantalla(QWidget):
         startcal_btn.clicked.connect(toggle_startdate)
         endcal_btn.clicked.connect(toggle_enddate)
 
+        #Layout para los botones
+        action = QHBoxLayout()
+        action.setContentsMargins(0, 0, 0, 0)
+        action.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        action.setSpacing(20)
+
         #Botón de cancelar
         cancel = QPushButton("Cancelar")
         cancel.setObjectName("cancel_btn")
-        cancel.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(cancel, 8, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        cancel.setFixedSize(QSize(400, 80))
+        action.addWidget(cancel, alignment=Qt.AlignmentFlag.AlignCenter)
 
         #Función del botón de cancelar
         cancel.clicked.connect(lambda: self.close())
@@ -1708,8 +1771,10 @@ class Subpantalla(QWidget):
         #Botón de seguir
         after = QPushButton("Modificar")
         after.setObjectName("modificar_btn")
-        after.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(after, 8, 1, alignment=Qt.AlignmentFlag.AlignCenter)
+        after.setFixedSize(QSize(400, 80))
+        action.addWidget(after, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        panel_layout.addLayout(action, 8, 0, 8, 2, alignment=(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom))
 
         #Función del botón de seguir
         def modificar(ide, client, category, email, password, key, start, end):
@@ -1751,7 +1816,7 @@ class Subpantalla(QWidget):
         back_btn = QPushButton()
         back_btn.setObjectName("back_btn")
         back_btn.setFixedSize(QSize(80, 80))
-        back_path = Path(__file__).resolve().parent.parent / "svg" / "back_arrow.svg"
+        back_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "back_arrow.svg"
         back_btn.setIcon(QIcon(str(back_path)))
         back_btn.setIconSize(QSize(75, 75))
         panel_layout.addWidget(back_btn, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft)
@@ -1779,7 +1844,7 @@ class Subpantalla(QWidget):
         #Título
         phone_title = QLabel("Número de contacto")
         phone_title.setObjectName("t2")
-        panel_layout.addWidget(phone_title, 2, 0, 2, 1, alignment=Qt.AlignmentFlag.AlignLeft)
+        panel_layout.addWidget(phone_title, 2, 0, alignment=Qt.AlignmentFlag.AlignLeft)
 
         #Texto
         phone_text = QLabel(cliente[3])
@@ -1789,11 +1854,40 @@ class Subpantalla(QWidget):
         #Titulo de la lista de licencias
         list_title = QLabel("Licencias del cliente")
         list_title.setObjectName("t2")
-        panel_layout.addWidget(list_title, 3, 0, 3, 2, alignment=Qt.AlignmentFlag.AlignLeft)
+        panel_layout.addWidget(list_title, 3, 0, 1, 3, alignment=Qt.AlignmentFlag.AlignLeft)
+
+        #Frame desplazable que contiene las licencias
+        see_scroll = QScrollArea()
+        see_scroll.setObjectName("scroller")
+        see_scroll.setWidgetResizable(True)
+        see_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        see_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        see_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        see_scroll.setFixedHeight(200)
+
+        #Frame contenedor del contenido
+        see_content = QWidget()
+        see_content.setObjectName("secondary_frame")
+
+        #Layout para licencias en general
+        see_frame = QVBoxLayout()
+        see_frame.setContentsMargins(15, 10, 15, 10)
+        see_frame.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+
+        #Layout del scroll (para separarlo de las paredes)
+        see_scroll_layout = QHBoxLayout()
+        see_scroll_layout.setContentsMargins(35, 0, 35, 20)
+        
+        see_content.setLayout(see_frame)
+        see_scroll.setWidget(see_content)
+        see_scroll_layout.addWidget(see_scroll)
+        panel_layout.addLayout(see_scroll_layout, 4, 0, 1, 3)
+        
 
         #Buscador de licencias
-        if check_lic:
+        if check_lic and licencias:
             for licencia in licencias:
+                #Caja de licencias
                 row_licenses = QHBoxLayout()
                 row_licenses.setSpacing(15)
 
@@ -1835,7 +1929,7 @@ class Subpantalla(QWidget):
                 update_btn = CompactIconTextButton()
                 update_btn.setText("Actualizar")
                 update_btn.setObjectName("update_btn")
-                update_path = Path(__file__).resolve().parent.parent / "svg" / "update.svg"
+                update_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "update.svg"
                 update_btn.setIcon(QIcon(str(update_path)))
                 update_btn.setIconSize(QSize(50, 50))
                 update_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -1855,7 +1949,7 @@ class Subpantalla(QWidget):
                 modify_btn = CompactIconTextButton()
                 modify_btn.setText("Editar")
                 modify_btn.setObjectName("modify_btn")
-                modify_path = Path(__file__).resolve().parent.parent / "svg" / "modify.svg"
+                modify_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "modify.svg"
                 modify_btn.setIcon(QIcon(str(modify_path)))
                 modify_btn.setIconSize(QSize(50, 50))
                 modify_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -1875,7 +1969,7 @@ class Subpantalla(QWidget):
                 delete_btn = CompactIconTextButton()
                 delete_btn.setText("Borrar")
                 delete_btn.setObjectName("delete_btn")
-                delete_path = Path(__file__).resolve().parent.parent / "svg" / "trash_can.svg"
+                delete_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "trash_can.svg"
                 delete_btn.setIcon(QIcon(str(delete_path)))
                 delete_btn.setIconSize(QSize(50, 50))
                 delete_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -1894,12 +1988,13 @@ class Subpantalla(QWidget):
                 ind_licenses_frame.addWidget(licenses_exp_text)
                 ind_licenses_frame.addLayout(action_licenses)
                 row_licenses.addWidget(card_licenses, 1)
-                panel_layout.addLayout(row_licenses, 4, 0, 4, 2, alignment=Qt.AlignmentFlag.AlignCenter)
+                see_frame.addLayout(row_licenses)
         else:
-            #Texto confirmando que no hay nada
-            licenses_not_text = QLabel("No hay licencias registradas")
+            #Texto indicando el resultado de la consulta
+            message = "No hay licencias registradas" if check_lic else str(licencias)
+            licenses_not_text = QLabel(message)
             licenses_not_text.setObjectName("p3")
-            panel_layout.addWidget(licenses_not_text, 4, 0, 4, 2)
+            see_frame.addWidget(licenses_not_text)
 
     def crearCliente(self, on_success=None):
         # Configuración de la pantalla
@@ -1965,11 +2060,17 @@ class Subpantalla(QWidget):
         numb.setFixedWidth(475)
         panel_layout.addWidget(numb, 3, 1, alignment=Qt.AlignmentFlag.AlignRight)
 
+        #Layout para los botones
+        action = QHBoxLayout()
+        action.setContentsMargins(0, 0, 0, 0)
+        action.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        action.setSpacing(20)
+
         #Botón de cancelar
         cancel = QPushButton("Cancelar")
         cancel.setObjectName("cancel_btn")
-        cancel.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(cancel, 4, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        cancel.setFixedSize(QSize(400, 80))
+        action.addWidget(cancel, alignment=Qt.AlignmentFlag.AlignCenter)
 
         #Función del botón de cancelar
         cancel.clicked.connect(lambda: self.close())
@@ -1977,8 +2078,10 @@ class Subpantalla(QWidget):
         #Botón de seguir
         after = QPushButton("Crear")
         after.setObjectName("create_btn")
-        after.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(after, 4, 1, alignment=Qt.AlignmentFlag.AlignCenter)
+        after.setFixedSize(QSize(400, 80))
+        action.addWidget(after, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        panel_layout.addLayout(action, 4, 0, 4, 2, alignment= (Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom))
 
         #Función del botón de seguir
         def conexion(name, mail, phone):
@@ -2067,11 +2170,17 @@ class Subpantalla(QWidget):
         numb.setFixedWidth(475)
         panel_layout.addWidget(numb, 3, 1, alignment=Qt.AlignmentFlag.AlignRight)
 
+        #Layout para los botones
+        action = QHBoxLayout()
+        action.setContentsMargins(0, 0, 0, 0)
+        action.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        action.setSpacing(20)
+
         #Botón de cancelar
         cancel = QPushButton("Cancelar")
         cancel.setObjectName("cancel_btn")
-        cancel.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(cancel, 4, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        cancel.setFixedSize(QSize(400, 80))
+        action.addWidget(cancel, alignment=Qt.AlignmentFlag.AlignCenter)
 
         #Función del botón de cancelar
         cancel.clicked.connect(lambda: self.close())
@@ -2079,8 +2188,10 @@ class Subpantalla(QWidget):
         #Botón de seguir
         after = QPushButton("Modificar")
         after.setObjectName("modificar_btn")
-        after.setFixedSize(QSize(475, 120))
-        panel_layout.addWidget(after, 4, 1, alignment=Qt.AlignmentFlag.AlignCenter)
+        after.setFixedSize(QSize(400, 80))
+        action.addWidget(after, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        panel_layout.addLayout(action, 4, 0, 4, 2, alignment=(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom))
 
         #Función del botón de seguir
         def conexion(ide, name, mail, number):

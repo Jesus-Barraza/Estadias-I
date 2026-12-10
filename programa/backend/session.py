@@ -11,29 +11,30 @@ class Users():
     @staticmethod
     def login(mail, password):
         try:
-            cursor.execute("""SELECT us_pass 
+            cursor.execute("""SELECT us_pass, admin 
                 FROM users
                 WHERE us_mail = ?;
             """,
             [mail, ]
             )
-            us_pass = cursor.fetchone()
+            user = cursor.fetchone()
 
-            if not us_pass:
+            if not user:
                 return False, "Correo o contraseña incorrectos"
             
             try:
-                ph.verify(us_pass[0], password)
-                return True, ""
+                ph.verify(user[0], password)
+                return True, bool(user[1])
             except VerifyMismatchError:
                 return False, "Correo o contraseña incorrectos"
             
         except Exception as e:
             return False, f"Error: {e}"
 
-    def search_users():
+    @staticmethod
+    def search_admin():
         try:
-            cursor.execute("""SELECT *
+            cursor.execute("""SELECT 1
                 FROM users
                 WHERE admin = 1;
             """)
@@ -45,6 +46,30 @@ class Users():
             return True, ""
         except Exception as e:
             return True, f"Error: {e}"
+
+    def scroll_users():
+        try:
+            cursor.execute("""SELECT us_id, us_name, us_mail, admin
+                FROM users
+            """)
+            scroll = cursor.fetchall()
+            return True, scroll
+        except Exception as e:
+            return False, f"Error: {e}"
+
+    def search_users(idea):
+        try:
+            cursor.execute("""SELECT us_id, us_name, us_mail, admin
+                FROM users
+                WHERE us_name like '%' || ? || '%'
+            """, 
+            [idea, ]
+            )
+            scroll = cursor.fetchall()
+            return True, scroll
+        except Exception as e:
+            return False, f"Error: {e}"
+
 
 #Funciones de admin en usuarios
 class Admin():
@@ -60,7 +85,7 @@ class Admin():
             [us_name, us_mail, us_pass, admin]
             )
             conexion.commit()
-            return True, ""
+            return True, "La "
         except Exception as e:
             return False, f"Error: {e}"
 
@@ -109,6 +134,20 @@ class Admin():
             return False, f"Error: {e}"
 
     @staticmethod
+    def modificar_usuario(us_id, us_name, us_mail, admin):
+        try:
+            cursor.execute("""UPDATE users
+                SET us_name = ?, us_mail = ?, admin = ?
+                WHERE us_id = ?
+            """,
+            [us_name, us_mail, admin, us_id]
+            )
+            conexion.commit()
+            return True, "Se actualizó al usuario correctamente"
+        except Exception as e:
+            return False, f"Error: {e}"
+
+    @staticmethod
     def retirar_usuario(us_id):
         try:
             cursor.execute("""DELETE FROM users
@@ -122,12 +161,14 @@ class Admin():
             return False, f"Error: {e}"
 
     @staticmethod
-    def mostrar_usuario():
+    def mostrar_usuario(us_id):
         try:
-            cursor.execute("""SELECT us_id, us_mail, admin
+            cursor.execute("""SELECT us_id, us_name, us_mail, admin
                 FROM users
-            """)
-            scroll = cursor.fetchall()
-            return scroll, ""
+                WHERE us_id = ?
+            """,
+            [us_id, ])
+            scroll = cursor.fetchone()
+            return True, scroll
         except Exception as e:
-            return [], f"Error: {e}"
+            return False, f"Error: {e}"

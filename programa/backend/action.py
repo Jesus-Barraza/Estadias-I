@@ -29,10 +29,9 @@ class Licenses_categories():
             [cat_name, cat_type, num_us, desc, url, per, cat_id]
             )
             conexion.commit()
-            return True
+            return True, "Se han exportado los datos con éxito"
         except Exception as e:
-            print("Error:", e)
-            return False
+            return False, f"Error: {e}"
 
     @staticmethod
     def eliminar_categoria(cat_id):
@@ -49,16 +48,15 @@ class Licenses_categories():
             return False
 
     @staticmethod
-    def mostrar_categoria():
+    def mostrar_categorias():
         try:
             cursor.execute("""SELECT * 
                 FROM licenses_category
             """)
             list = cursor.fetchall()
-            return list
+            return True, list
         except Exception as e:
-            print("Error:", e)
-            return []
+            return False, f"Error: {e}"
 
     @staticmethod
     def scroll_categoria():
@@ -80,6 +78,20 @@ class Licenses_categories():
             """)
             list = cursor.fetchall()
             return True, list
+        except Exception as e:
+            return False, f"Error: {e}"
+
+    @staticmethod
+    def specs_categoria(cat_id):
+        try:
+            cursor.execute("""SELECT *
+                FROM licenses_category
+                WHERE cat_id = ?
+            """,
+            [cat_id, ]
+            )
+            cat = cursor.fetchone()
+            return True, cat
         except Exception as e:
             return False, f"Error: {e}"
 
@@ -123,7 +135,20 @@ class Licenses_categories():
             return True, link
         except Exception as e:
             return False, f"Error: {e}"
-            
+
+    @staticmethod
+    def buscar_categorias(busqueda):
+        try:
+            cursor.execute("""
+                SELECT cat_id, cat_name, cat_type, num_us, desc, url, per
+                FROM licenses_category
+                WHERE (cat_name || ' ' || cat_type) LIKE '%' || ? || '%'
+                ORDER BY cat_name, cat_type
+            """, (busqueda,))
+            return True, cursor.fetchall()
+        except Exception as e:
+            return False, f"Error: {e}"
+
 
 #Acciones hacia los clientes
 class Clients():

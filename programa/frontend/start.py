@@ -1,5 +1,5 @@
 #Importaciones
-from PySide6.QtCore import QEvent, QSize, Qt  # type: ignore[import-not-found]
+from PySide6.QtCore import QSettings, QEvent, QSize, Qt  # type: ignore[import-not-found]
 from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
@@ -16,6 +16,11 @@ from .model.start_funct import validar_login, buscar_admin, new_register
 from .menu import Interfaz
 from pathlib import Path
 import webbrowser
+
+#Función para determinar el modo oscuro
+def dark_mode_enabled():
+    return QSettings().value("appearance/dark_mode", False, type=bool)
+
 
 class Interface():
     def __init__(self, window):
@@ -80,7 +85,7 @@ class Interface():
 
         # Logo de PC Zone
         image = QLabel()
-        logo_path = Path(__file__).resolve().parent.parent / "svg" / "logo-pczone_nobg.svg"
+        logo_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "logo-pczone_nobg.svg"
         logo = QPixmap(str(logo_path))
         if logo.isNull():
             raise RuntimeError(f"No se pudo cargar el logo: {logo_path}")
@@ -148,7 +153,7 @@ class Interface():
         back = QPushButton("")
         back.setObjectName("back")
         back.setFixedSize(QSize(75, 75))
-        return_path = Path(__file__).resolve().parent.parent / "svg" / "back_arrow.svg"
+        return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "back_arrow.svg"
         back.setIcon(QIcon(str(return_path)))
         back.setIconSize(QSize(70, 70))
         main_layout.addWidget(back, 0, 0, alignment=Qt.AlignmentFlag.AlignVCenter)
@@ -167,7 +172,7 @@ class Interface():
         github = QPushButton("")
         github.setObjectName("github_btn")
         github.setFixedSize(QSize(75, 75))
-        github_path = Path(__file__).resolve().parent.parent / "svg" / "github-icon.svg"
+        github_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "github-icon.svg"
         github.setIcon(QIcon(str(github_path)))
         github.setIconSize(QSize(70, 70))
         main_layout.addWidget(github, 0, 2, alignment=Qt.AlignmentFlag.AlignRight)
@@ -232,7 +237,7 @@ class Interface():
         utd = QPushButton("")
         utd.setObjectName("utd_btn")
         utd.setFixedSize(QSize(285, 285))
-        utd_path = Path(__file__).resolve().parent.parent / "svg" / "utd-seeklogo.svg"
+        utd_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "utd-seeklogo.svg"
         utd.setIcon(QIcon(str(utd_path)))
         utd.setIconSize(QSize(285, 155))
         main_layout.addWidget(utd, 3, 0, 4, 1, alignment=Qt.AlignmentFlag.AlignVCenter)
@@ -244,7 +249,7 @@ class Interface():
         pczone = QPushButton("")
         pczone.setObjectName("pczone_btn")
         pczone.setFixedSize(QSize(285, 285))
-        pczone_path = Path(__file__).resolve().parent.parent / "svg" / "logo-pczone_nobg.svg"
+        pczone_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "logo-pczone_nobg.svg"
         pczone.setIcon(QIcon(str(pczone_path)))
         pczone.setIconSize(QSize(280, 280))
         main_layout.addWidget(pczone, 3, 2, 4, 1, alignment=Qt.AlignmentFlag.AlignVCenter)
@@ -308,7 +313,7 @@ class Subscreen(QWidget):
         close = QPushButton("", panel)
         close.setObjectName("close")
         close.setFixedSize(QSize(75, 75))
-        return_path = Path(__file__).resolve().parent.parent / "svg" / "back_arrow.svg"
+        return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "back_arrow.svg"
         close.setIcon(QIcon(str(return_path)))
         close.setIconSize(QSize(70, 70))
         close.clicked.connect(self.close)
@@ -337,7 +342,7 @@ class Subscreen(QWidget):
         #Imagen
         mail_image = QLabel(panel)
         mail_image.setObjectName("mail_image")
-        mail_path = Path(__file__).resolve().parent.parent / "svg" / "mail.svg"
+        mail_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "mail.svg"
         mail_pix = QPixmap(str(mail_path))
         if mail_pix.isNull():
             raise RuntimeError(f"No se pudo cargar el logo: {mail_path}")
@@ -373,7 +378,7 @@ class Subscreen(QWidget):
         #Imagen
         pass_image = QLabel(panel)
         pass_image.setObjectName("pass_image")
-        pass_path = Path(__file__).resolve().parent.parent / "svg" / "key.svg"
+        pass_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "key.svg"
         pass_pix = QPixmap(str(pass_path))
         if pass_pix.isNull():
             raise RuntimeError(f"No se pudo cargar el logo: {pass_path}")
@@ -407,8 +412,8 @@ class Subscreen(QWidget):
         show_btn = QPushButton("", panel)
         show_btn.setObjectName("show_btn")
         show_btn.setFixedSize(QSize(55, 55))
-        show_return_path = Path(__file__).resolve().parent.parent / "svg" / "eye.svg"
-        hide_return_path = Path(__file__).resolve().parent.parent / "svg" /"eye_neg.svg"
+        show_return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "eye.svg"
+        hide_return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" /"eye_neg.svg"
         show_icon = QIcon(str(show_return_path))
         hide_icon = QIcon(str(hide_return_path))
         show_btn.setIcon(show_icon)
@@ -448,8 +453,9 @@ class Subscreen(QWidget):
         def login(mail, password, err_text):
             correo = mail.text().strip()
             contrasena = password.text().strip()
-            verify = validar_login(correo, contrasena, err_text)
+            verify, is_admin = validar_login(correo, contrasena, err_text)
             if verify:
+                window.setProperty("is_admin", is_admin)
                 self.close()
                 Interfaz(window)
 
@@ -476,7 +482,7 @@ class Subscreen(QWidget):
         close = QPushButton("", panel)
         close.setObjectName("close")
         close.setFixedSize(QSize(75, 75))
-        return_path = Path(__file__).resolve().parent.parent / "svg" / "back_arrow.svg"
+        return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "back_arrow.svg"
         close.setIcon(QIcon(str(return_path)))
         close.setIconSize(QSize(70, 70))
         panel_layout.addWidget(close, 0, 0)
@@ -533,7 +539,7 @@ class Subscreen(QWidget):
         close = QPushButton("", panel)
         close.setObjectName("close")
         close.setFixedSize(QSize(75, 75))
-        return_path = Path(__file__).resolve().parent.parent / "svg" / "back_arrow.svg"
+        return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "back_arrow.svg"
         close.setIcon(QIcon(str(return_path)))
         close.setIconSize(QSize(70, 70))
         panel_layout.addWidget(close, 0, 0)
@@ -609,7 +615,7 @@ class Subscreen(QWidget):
         #Imagen
         user_image = QLabel(panel)
         user_image.setObjectName("user_image")
-        user_path = Path(__file__).resolve().parent.parent / "svg" / "users.svg"
+        user_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "users.svg"
         user_pix = QPixmap(str(user_path))
         if user_pix.isNull():
             raise RuntimeError(f"No se pudo cargar el logo: {user_path}")
@@ -644,7 +650,7 @@ class Subscreen(QWidget):
         #Imagen
         mail_image = QLabel(panel)
         mail_image.setObjectName("mail_image")
-        mail_path = Path(__file__).resolve().parent.parent / "svg" / "mail.svg"
+        mail_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "mail.svg"
         mail_pix = QPixmap(str(mail_path))
         if mail_pix.isNull():
             raise RuntimeError(f"No se pudo cargar el logo: {mail_path}")
@@ -679,7 +685,7 @@ class Subscreen(QWidget):
         #Imagen
         pass_image = QLabel(panel)
         pass_image.setObjectName("pass_image")
-        pass_path = Path(__file__).resolve().parent.parent / "svg" / "key.svg"
+        pass_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "key.svg"
         pass_pix = QPixmap(str(pass_path))
         if pass_pix.isNull():
             raise RuntimeError(f"No se pudo cargar el logo: {pass_path}")
@@ -713,8 +719,8 @@ class Subscreen(QWidget):
         show_btn = QPushButton("", panel)
         show_btn.setObjectName("show_btn")
         show_btn.setFixedSize(QSize(45, 45))
-        show_return_path = Path(__file__).resolve().parent.parent / "svg" / "eye.svg"
-        hide_return_path = Path(__file__).resolve().parent.parent / "svg" /"eye_neg.svg"
+        show_return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "eye.svg"
+        hide_return_path = Path(__file__).resolve().parent.parent / "resources" / "svg" /"eye_neg.svg"
         show_icon = QIcon(str(show_return_path))
         hide_icon = QIcon(str(hide_return_path))
         show_btn.setIcon(show_icon)
@@ -741,7 +747,7 @@ class Subscreen(QWidget):
         #Imagen
         confirm_pass_image = QLabel(panel)
         confirm_pass_image.setObjectName("confirm_pass_image")
-        confirm_pass_path = Path(__file__).resolve().parent.parent / "svg" / "verification.svg"
+        confirm_pass_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "verification.svg"
         confirm_pass_pix = QPixmap(str(confirm_pass_path))
         if confirm_pass_pix.isNull():
             raise RuntimeError(f"No se pudo cargar el logo: {confirm_pass_path}")

@@ -1,0 +1,362 @@
+
+/* ================================
+   FONDOS Y CONTENEDORES
+================================ */
+
+QWidget#main_widget {
+    background-color: #17191D;
+}
+
+QWidget#card {
+    background-color: #22262D;
+    border: 2px solid #454D59;
+}
+
+QWidget#subscreenOverlay {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+QFrame#upper {
+    background-color: rgba(0, 0, 0, 0);
+    border-bottom: 8px solid #1478C8;
+}
+
+/* ================================
+   FILAS DE CONFIGURACIÓN
+================================ */
+
+QFrame#setting_row {
+    background-color: #22262D;
+    border: 1px solid #454D59;
+    border-top: 1px solid #68717F;
+    border-bottom: 1px solid #68717F;
+    border-radius: 12px;
+}
+
+QFrame#setting_row:hover {
+    background-color: #292F38;
+    border-color: #68717F;
+    border-top: 1px solid #8994A3;
+    border-bottom: 1px solid #8994A3;
+}
+
+/* ================================
+   PANELES
+================================ */
+
+QFrame#createPanel,
+QFrame#modifyPanel,
+QFrame#changePanel {
+    background-color: #22262D;
+}
+
+QFrame#createPanel {
+    border: 5px solid #38CE3A;
+}
+
+QFrame#modifyPanel {
+    border: 5px solid #AF9109;
+}
+
+QFrame#changePanel {
+    border: 5px solid #1BD3E3;
+}
+
+/* ================================
+   SCROLL AREA
+================================ */
+
+QScrollArea#scroller {
+    border: 7px solid #454D59;
+    background-color: #22262D;
+}
+
+QScrollArea#scroller QWidget#secondary_frame {
+    background-color: #22262D;
+}
+
+QScrollArea#scroller QScrollBar:vertical {
+    width: 18px;
+    background-color: #303640;
+    margin: 0px;
+}
+
+QScrollArea#scroller QScrollBar:handle:vertical {
+    min-height: 40px;
+    background-color: #68717F;
+    border-radius: 8px;
+}
+
+QScrollArea#scroller QWidget#qt_scrollarea_viewport {
+    background-color: #22262D;
+}
+
+QScrollArea#scroller QScrollBar::add-page:vertical,
+QScrollArea#scroller QScrollBar::sub-page:vertical {
+    background-color: #303640;
+}
+
+/* ================================
+   LABELS Y TIPOGRAFÍA
+================================ */
+
+QLabel {
+    background-color: rgba(0, 0, 0, 0);
+    font-family: Verdana, sans-serif;
+    color: #E8EDF5;
+    text-align: center;
+}
+
+QLabel#ut {
+    font-size: 32px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+QLabel#placeholder {
+    font-size: 36px;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+QLabel#c {
+    color: rgba(232, 237, 245, 0.55);
+    font-size: 12px;
+    font-weight: 400;
+    vertical-align: left;
+}
+
+QLabel#p1 {
+    font-size: 24px;
+    font-weight: 550;
+    vertical-align: middle;
+}
+
+QLabel#p2 {
+    font-size: 22px;
+    font-weight: normal;
+    vertical-align: middle;
+}
+
+QLabel#p3 {
+    font-size: 20px;
+    font-weight: normal;
+    vertical-align: middle;
+}
+
+QLabel#p4 {
+    font-size: 18px;
+    font-weight: normal;
+    vertical-align: middle;
+}
+
+QLabel#t1 {
+    font-size: 28.5pt;
+    font-weight: 600;
+}
+
+QLabel#t2 {
+    font-size: 20px;
+    font-weight: 650;
+}
+
+QLabel#l1 {
+    font-size: 22px;
+    font-weight: 550;
+}
+
+QLabel#l2 {
+    font-size: 20px;
+    font-weight: 550;
+}
+
+QLabel#err_text {
+    color: #FF5555;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* ================================
+   BOTONES GENERALES
+================================ */
+
+QPushButton {
+    font-family: Verdana, sans-serif;
+    border: none;
+}
+
+QPushButton#back_button,
+QPushButton#show_btn,
+QPushButton#search_btn {
+    background-color: rgba(20, 120, 200, 0.15);
+    border: 0px solid black;
+    border-radius: 10px;
+    color: #E8EDF5;
+}
+
+QPushButton#back_button:hover,
+QPushButton#show_btn:hover,
+QPushButton#search_btn:hover {
+    background-color: rgba(20, 120, 200, 0.30);
+}
+
+QPushButton#back_button:pressed,
+QPushButton#show_btn:pressed,
+QPushButton#search_btn:pressed {
+    background-color: rgba(20, 120, 200, 0.45);
+}
+
+/* ================================
+   BOTÓN AGREGAR
+================================ */
+
+QPushButton#add_btn {
+    background-color: #269B36;
+    color: white;
+    border: 0px solid black;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 10px 18px;
+}
+
+QPushButton#add_btn:hover {
+    background-color: #1e9820;
+}
+
+QPushButton#add_btn:pressed {
+    background-color: #156417;
+}
+
+/* ================================
+   BOTONES DE ADMINISTRACIÓN
+================================ */
+
+QPushButton#admin_btn,
+QPushButton#pass_btn,
+QPushButton#modify_btn,
+QPushButton#delete_btn {
+    color: white;
+    border: 0px solid black;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 6px 8px;
+    text-align: center;
+}
+
+/* Administrar y contraseña */
+
+QPushButton#admin_btn,
+QPushButton#pass_btn {
+    background-color: #1478C8;
+}
+
+QPushButton#admin_btn:hover,
+QPushButton#pass_btn:hover {
+    background-color: #074b86;
+}
+
+QPushButton#admin_btn:pressed,
+QPushButton#pass_btn:pressed {
+    background-color: #04365f;
+}
+
+/* Modificar */
+
+QPushButton#modify_btn {
+    background-color: #9A861B;
+}
+
+QPushButton#modify_btn:hover {
+    background-color: #8a7616;
+}
+
+QPushButton#modify_btn:pressed {
+    background-color: #605d11;
+}
+
+/* Eliminar */
+
+QPushButton#delete_btn {
+    background-color: #C92828;
+}
+
+QPushButton#delete_btn:hover {
+    background-color: #970707;
+}
+
+QPushButton#delete_btn:pressed {
+    background-color: #640202;
+}
+
+/* ================================
+   BOTONES DE FORMULARIOS
+================================ */
+
+QPushButton#cancel_btn,
+QPushButton#create_btn {
+    color: white;
+    border: 0px solid black;
+    border-radius: 15px;
+    font-size: 24px;
+    font-weight: 600;
+    padding: 8px;
+}
+
+QPushButton#cancel_btn {
+    background-color: #D92C2C;
+}
+
+QPushButton#create_btn {
+    background-color: #269B36;
+}
+
+QPushButton#cancel_btn:hover {
+    background-color: #970707;
+}
+
+QPushButton#create_btn:hover {
+    background-color: #1e9820;
+}
+
+QPushButton#cancel_btn:pressed {
+    background-color: #640202;
+}
+
+QPushButton#create_btn:pressed {
+    background-color: #156417;
+}
+
+/* ================================
+   ESTADOS DESHABILITADOS
+================================ */
+
+QPushButton:disabled {
+    color: rgba(255, 255, 255, 0.55);
+    background-color: #454D59;
+}
+
+/* ================================
+   CAMPOS DE TEXTO
+================================ */
+
+QLineEdit#addedit,
+QLineEdit#search,
+QTextEdit#addedit {
+    color: #E8EDF5;
+    background-color: #303640;
+    border: 0px solid black;
+    border-radius: 10px;
+    font-size: 24px;
+    font-weight: 550;
+    selection-background-color: #1478C8;
+    selection-color: white;
+}
+
+QLineEdit#addedit:focus,
+QLineEdit#search:focus,
+QTextEdit#addedit:focus {
+    border: 3px solid #1478C8;
+    background-color: #383F4A;
+}
