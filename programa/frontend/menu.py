@@ -1,5 +1,15 @@
 #Importaciones
-from PySide6.QtCore import QEvent, QSize, QDate, Qt, QSettings  # type: ignore[import-not-found]
+from PySide6.QtCore import(
+    QObject,
+    QThread,
+    Signal,
+    Slot,
+    QEvent, 
+    QSize, 
+    QDate,
+    Qt,
+    QSettings
+)  # type: ignore[import-not-found]
 from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
@@ -16,12 +26,106 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QIcon # type: ignore[import-not-found]
 from pathlib import Path
 from html import escape as escape_html
+from .component.message import Alert, AlertType, AlertAction
+from .component.loading import LoadingScreen, LoadingSpinner
 from .component.comp_button import CompactIconTextButton
 from .component.select_combo import SelectComboBox
 from .component.upper_button import HoverIconButton
 from .component.themed_icon import themed_icon
 from .model.menu_funct import Clientes, Categorias, Licencias
 from .extras import Extras
+
+#Función de listas
+class SearchWorker(QObject):
+    finished = Signal(object)
+
+    #Inicializador
+    def __init__(self, interfaz, window, frame, search, num, spinner, thread, worker):
+        super().__init__(frame.parentWidget())
+        self.interfaz = interfaz
+        self.window = window
+        self.frame = frame
+        self.search = search
+        self.num = num
+
+        self.spinner = spinner
+        self.thread = thread
+        self.worker = worker
+
+    #El slot que ejecuta los resultados
+    @Slot(object)
+    def show_result(self, result):
+        self.frame.removeWidget(self.spinner)
+        self.spinner.deleteLater()
+
+        confirm, rows = result
+
+        if not confirm:
+            Alert(
+                parent=self.window,
+                type="Error",
+                title="Error al cargar las licencias",
+                message=str(rows),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        self.interfaz.clear_layout(self.frame)
+        self.interfaz.lista_licencias(
+            self.window, self.frame, self.search, confirm, rows, self.num
+        )
+
+
+class ClientListReceiver(QObject):
+    def __init__(self, interfaz, window, frame, search, spinner, thread, worker):
+        super().__init__(frame.parentWidget())
+        self.interfaz = interfaz
+        self.window = window
+        self.frame = frame
+        self.search = search
+        self.spinner = spinner
+        self.thread = thread
+        self.worker = worker
+
+    @Slot(object)
+    def show_result(self, result):
+        self.frame.removeWidget(self.spinner)
+        self.spinner.deleteLater()
+
+        confirm, clients = result
+        if not confirm:
+            Alert(
+                parent=self.window,
+                type="Error",
+                title="Error al cargar los clientes",
+                message=str(clients),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        self.interfaz.clear_layout(self.frame)
+        self.interfaz.render_clients(
+            self.window, self.frame, self.search, confirm, clients
+        )
+
+#Función para el resto de funciones
+class ActionWorker(QObject):
+    finished = Signal(object)
+
+    #Preguntar por los datos
+    def __init__(self, function, *args, **kwargs):
+        super().__init__()
+        self.function = function
+        self.args = args
+        self.kwargs = kwargs
+
+    #El slot
+    @Slot()
+    def action(self):
+        result = self.function(*self.args, **self.kwargs)
+        self.finished.emit(result)
 
 #Función para determinar el modo oscuro
 def dark_mode_enabled():
@@ -32,7 +136,7 @@ def apply_theme(enabled):
     return Path(__file__).resolve().parent / "style" / style_name
 
 #Los 3 menús importantes (y configuración)
-class Interfaz():
+class Interfaz(QObject):
     def __init__(self, window):
         # Datos de la pantalla y abrir menu principal
         super().__init__()
@@ -51,6 +155,59 @@ class Interfaz():
             )
         window.setStyleSheet(css)
         self.home(window)
+
+    @Slot(object)
+    def cargar_lista_licencias(self, window, frame, search, num):
+        #La acción según su documento
+        consultas = {
+            1: Licencias.lista_licencias,
+            2: Licencias.licencias_expiradas,
+            3: Licencias.licencias_por_expirar,
+        }
+
+        #El objeto de carga
+        spinner = LoadingSpinner(frame.parentWidget())
+        frame.insertWidget(0, spinner, alignment= Qt.AlignmentFlag.AlignCenter)
+        spinner.show()
+
+        #Cadena y el trabajador
+        thread = QThread(window)
+        worker = ActionWorker(consultas[num])
+        receiver = SearchWorker(
+            self, window, frame, search, num, spinner, thread, worker
+        )
+
+        #Comandos del worker y thread
+        worker.moveToThread(thread)
+        thread.started.connect(worker.action)
+        worker.finished.connect(receiver.show_result)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(receiver.deleteLater)
+
+        #Abro hilo de como unas unicas y diferentes invadieron mi server de minecraft (?
+        thread.start()
+
+    def cargar_lista_clientes(self, window, frame, search, query, *args):
+        spinner = LoadingSpinner(frame.parentWidget())
+        frame.insertWidget(0, spinner, alignment=Qt.AlignmentFlag.AlignCenter)
+        spinner.show()
+
+        thread = QThread(window)
+        worker = ActionWorker(query, *args)
+        receiver = ClientListReceiver(
+            self, window, frame, search, spinner, thread, worker
+        )
+
+        worker.moveToThread(thread)
+        thread.started.connect(worker.action)
+        worker.finished.connect(receiver.show_result)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(receiver.deleteLater)
+        thread.start()
 
     #Parte superior de la pantalla
     def upper(self, window, main, num):
@@ -85,7 +242,7 @@ class Interfaz():
 
             #Acciones
             window.setProperty("is_admin", False)
-            Interface(window)
+            window.interface = Interface(window)
         
         exit_button.clicked.connect(funcion_exit)
 
@@ -221,7 +378,7 @@ class Interfaz():
             if search is not None:
                 search.clear()
             self.clear_layout(frame)
-            self.lista_licencias(window, frame, search, confirm, list, num)
+            self.cargar_lista_licencias(window, frame, search, num)
 
         if confirm and list:
             #Ciclo (creo que así funciona)
@@ -372,10 +529,10 @@ class Interfaz():
 
         #Función para refrescar clientes (eso sirve para más tarde)
         def refresh_clients():
-            confirm, clients = Clientes.lista_clientes()
-            search.clear()  # La lista se vuelve a mostrar sin filtro.
-            self.clear_layout(frame)
-            self.render_clients(window, frame, search, confirm, clients)
+            search.clear()  
+            self.cargar_lista_clientes(
+                window, frame, search, Clientes.lista_clientes
+            )
 
         
         for client in clients:
@@ -512,8 +669,7 @@ class Interfaz():
         exp_scroll.setWidget(exp_content)
         
         #Lista de licencias por expirar
-        check, group = Licencias.licencias_por_expirar()
-        self.lista_licencias(window, exp_frame, None, check, group, 3)
+        self.cargar_lista_licencias(window, exp_frame, None, 3)
 
         #Layout del scroll (para separarlo de las paredes)
         exp_scroll_layout = QHBoxLayout()
@@ -555,8 +711,7 @@ class Interfaz():
         main.addLayout(alr_scroll_layout)
 
         #Lista de licencias expiradas (WIP)
-        check2, group2 = Licencias.licencias_expiradas()
-        self.lista_licencias(window, alr_frame, None, check2, group2, 2)
+        self.cargar_lista_licencias(window, alr_frame, None, 2)
 
 
     def clients(self, window):
@@ -565,15 +720,12 @@ class Interfaz():
         central_widget.setObjectName("main_widget")
         window.setCentralWidget(central_widget)
 
-        #Función para llamar a todos los clientes
-        check, group = Clientes.lista_clientes()
-
         #Función para refrescar clientes (eso sirve para más tarde)
         def refresh_clients():
-            confirm, clients = Clientes.lista_clientes()
             search.clear()  # La lista se vuelve a mostrar sin filtro.
-            self.clear_layout(clients_frame)
-            self.render_clients(window, clients_frame, search, confirm, clients)
+            self.cargar_lista_clientes(
+                window, clients_frame, search, Clientes.lista_clientes
+            )
 
         #Frame origen
         main = QVBoxLayout(central_widget)
@@ -638,9 +790,13 @@ class Interfaz():
 
         #Función del botón de buscar
         def search_client(_checked=False):
-            check, group = Clientes.buscar_clientes(search.text().strip())
-            self.clear_layout(clients_frame)
-            self.render_clients(window, clients_frame, search, check, group)
+            self.cargar_lista_clientes(
+                window,
+                clients_frame,
+                search,
+                Clientes.buscar_clientes,
+                search.text().strip(),
+            )
 
         search_btn.clicked.connect(search_client)
         search.returnPressed.connect(search_client)
@@ -674,7 +830,9 @@ class Interfaz():
 
         main.addLayout(clients_scroll_frame, 1)
 
-        self.render_clients(window, clients_frame, search, check, group)
+        self.cargar_lista_clientes(
+            window, clients_frame, search, Clientes.lista_clientes
+        )
 
 
     def licences(self, window):
@@ -746,9 +904,8 @@ class Interfaz():
 
         #Función del botón de buscar
         def search_licenses(_checked=False):
-            check_lic, group_lic = Licencias.buscar_licencias(search.text().strip())
             self.clear_layout(licenses_frame)
-            self.lista_licencias(window, licenses_frame, search, check_lic, group_lic, 1)
+            self.cargar_lista_licencias(window, licenses_frame, search, 1)
 
         search_btn.clicked.connect(search_licenses)
         search.returnPressed.connect(search_licenses)
@@ -784,10 +941,9 @@ class Interfaz():
 
         def refresh_licenses():
             search.clear()
-            check_lic, licenses = Licencias.lista_licencias()
             self.clear_layout(licenses_frame)
-            self.lista_licencias(
-                window, licenses_frame, search, check_lic, licenses, 1
+            self.cargar_lista_licencias(
+                window, licenses_frame, search, 1
             )
 
         add_licenses_btn.clicked.connect(add_lic)
@@ -829,6 +985,156 @@ class Subpantalla(QWidget):
         panel.setMinimumSize(*self.min_size)
         panel.setMaximumSize(*self.max_size)
         self.overlay_layout.addWidget(panel, alignment=Qt.AlignmentFlag.AlignCenter)
+
+    @Slot(object)
+    def _on_client_details_loaded(self, result):
+        #Resultados de la búsqueda
+        confirm, cliente, licencias = result
+
+        #Condición de borrar el spinner
+        self._client_spinner.hide()
+        self._client_spinner.deleteLater()
+
+        loading = self._client_loading
+        self._client_loading = None
+        if loading is not None:
+            loading.close()
+
+        #Pantalla de error
+        if not confirm:
+            error = cliente if isinstance(cliente, str) else licencias
+            Alert(
+                parent=self,
+                type="Error",
+                title="Error al cargar el cliente",
+                message=str(error),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        #Colocar textos
+        self._client_name.setText(cliente[1])
+        self._client_mail.setText(cliente[2] or "")
+        self._client_phone.setText(cliente[3] or "")
+        self.lista_licencias(cliente, licencias, self._client_license_frame)
+
+    def lista_licencias(self, cliente, licencias, frame):
+        if not licencias:
+            message = QLabel("No hay licencias registradas")
+            message.setObjectName("p3")
+            frame.addWidget(message)
+            return
+
+        for licencia in licencias:
+            row_licenses = QHBoxLayout()
+            row_licenses.setSpacing(15)
+
+            card_licenses = QWidget()
+            card_licenses.setObjectName("card")
+            ind_licenses_frame = QHBoxLayout(card_licenses)
+            ind_licenses_frame.setContentsMargins(10, 5, 10, 5)
+            ind_licenses_frame.setSpacing(15)
+
+            info_licenses = QVBoxLayout()
+            info_licenses.setContentsMargins(0, 0, 0, 0)
+            info_licenses.setSpacing(6)
+
+            licenses_lic_text = QLabel(f"Licencia {licencia[0]} {licencia[1]}")
+            licenses_lic_text.setObjectName("p1")
+            info_licenses.addWidget(
+                licenses_lic_text, alignment=Qt.AlignmentFlag.AlignLeft
+            )
+
+            licenses_cli_text = QLabel(cliente[1])
+            licenses_cli_text.setObjectName("p2")
+            info_licenses.addWidget(
+                licenses_cli_text, alignment=Qt.AlignmentFlag.AlignLeft
+            )
+
+            licenses_exp_text = QLabel(licencia[3])
+            licenses_exp_text.setObjectName("p3")
+            licenses_exp_text.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+
+            action_licenses = QHBoxLayout()
+            action_licenses.setSpacing(12)
+
+            update_btn = CompactIconTextButton()
+            update_btn.setText("Actualizar")
+            update_btn.setObjectName("update_btn")
+            update_path = (
+                Path(__file__).resolve().parent.parent
+                / "resources"
+                / "svg"
+                / "update.svg"
+            )
+            update_btn.setIcon(QIcon(str(update_path)))
+            update_btn.setIconSize(QSize(50, 50))
+            update_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+            action_licenses.addWidget(update_btn, alignment=Qt.AlignmentFlag.AlignRight)
+
+            def update(lic_id):
+                self.show_subscreen(
+                    lambda screen: screen.actualizarLic(lic_id),
+                    (910, 683),
+                    (1365, 1025),
+                )
+
+            update_btn.clicked.connect(
+                lambda _checked=False, lic_id=licencia[2]: update(lic_id)
+            )
+
+            modify_btn = CompactIconTextButton()
+            modify_btn.setText("Editar")
+            modify_btn.setObjectName("modify_btn")
+            modify_path = (
+                Path(__file__).resolve().parent.parent
+                / "resources"
+                / "svg"
+                / "modify.svg"
+            )
+            modify_btn.setIcon(QIcon(str(modify_path)))
+            modify_btn.setIconSize(QSize(50, 50))
+            modify_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+            action_licenses.addWidget(modify_btn, alignment=Qt.AlignmentFlag.AlignRight)
+
+            def modify(lic_id):
+                self.show_subscreen(
+                    lambda screen: screen.modificarLic(lic_id),
+                    (910, 683),
+                    (1365, 1025),
+                )
+
+            modify_btn.clicked.connect(
+                lambda _checked=False, lic_id=licencia[2]: modify(lic_id)
+            )
+
+            delete_btn = CompactIconTextButton()
+            delete_btn.setText("Borrar")
+            delete_btn.setObjectName("delete_btn")
+            delete_path = (
+                Path(__file__).resolve().parent.parent
+                / "resources"
+                / "svg"
+                / "trash_can.svg"
+            )
+            delete_btn.setIcon(QIcon(str(delete_path)))
+            delete_btn.setIconSize(QSize(50, 50))
+            delete_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+            action_licenses.addWidget(delete_btn, alignment=Qt.AlignmentFlag.AlignRight)
+
+            def delete(lic_id):
+                Licencias.eliminar_licencia(lic_id)
+
+            delete_btn.clicked.connect(
+                lambda _checked=False, lic_id=licencia[2]: delete(lic_id)
+            )
+
+            ind_licenses_frame.addLayout(info_licenses, 1)
+            ind_licenses_frame.addWidget(licenses_exp_text)
+            ind_licenses_frame.addLayout(action_licenses)
+            row_licenses.addWidget(card_licenses, 1)
+            frame.addLayout(row_licenses)
 
     def cargar_clientes(self, combo):
         confirm, clientes = Clientes.select_clientes()
@@ -1799,9 +2105,6 @@ class Subpantalla(QWidget):
         # Configuración de la pantalla
         self.setWindowTitle("Observar a un cliente")
 
-        #Obtención de los datos del cliente
-        check_lic, cliente, licencias = Licencias.licencias_clientes(cli_uuid)
-
         #Frame que muestra los datos
         panel = QFrame(self)
         panel.setObjectName("watchPanel")
@@ -1825,8 +2128,9 @@ class Subpantalla(QWidget):
         back_btn.clicked.connect(lambda: self.close())
 
         #Título
-        see_cli_t1 = QLabel(cliente[1])
+        see_cli_t1 = QLabel("Cargando...")
         see_cli_t1.setObjectName("t1")
+        self._client_name = see_cli_t1
         panel_layout.addWidget(see_cli_t1, 0, 1, 1, 2, alignment=Qt.AlignmentFlag.AlignCenter)
 
         #Correo de contacto
@@ -1836,8 +2140,9 @@ class Subpantalla(QWidget):
         panel_layout.addWidget(mail_title, 1, 0, 1, 1, alignment=Qt.AlignmentFlag.AlignLeft)
 
         #Texto
-        mail_text = QLabel(cliente[2])
+        mail_text = QLabel("Cargando...")
         mail_text.setObjectName("l2")
+        self._client_mail = mail_text
         panel_layout.addWidget(mail_text, 1, 2, alignment=Qt.AlignmentFlag.AlignRight)
 
         #Contraseña de contacto
@@ -1847,8 +2152,9 @@ class Subpantalla(QWidget):
         panel_layout.addWidget(phone_title, 2, 0, alignment=Qt.AlignmentFlag.AlignLeft)
 
         #Texto
-        phone_text = QLabel(cliente[3])
+        phone_text = QLabel("Cargando...")
         phone_text.setObjectName("l2")
+        self._client_phone = phone_text
         panel_layout.addWidget(phone_text, 2, 2, alignment=Qt.AlignmentFlag.AlignRight)
 
         #Titulo de la lista de licencias
@@ -1877,124 +2183,50 @@ class Subpantalla(QWidget):
         #Layout del scroll (para separarlo de las paredes)
         see_scroll_layout = QHBoxLayout()
         see_scroll_layout.setContentsMargins(35, 0, 35, 20)
-        
+
+        #Contenido del scroll
         see_content.setLayout(see_frame)
         see_scroll.setWidget(see_content)
         see_scroll_layout.addWidget(see_scroll)
         panel_layout.addLayout(see_scroll_layout, 4, 0, 1, 3)
-        
 
-        #Buscador de licencias
-        if check_lic and licencias:
-            for licencia in licencias:
-                #Caja de licencias
-                row_licenses = QHBoxLayout()
-                row_licenses.setSpacing(15)
+        #Nombramiento de los frames
+        self._client_license_frame = see_frame
+        self._client_spinner = LoadingSpinner(see_content)
+        see_frame.addWidget(
+            self._client_spinner, alignment=Qt.AlignmentFlag.AlignCenter
+        )
 
-                #Creación de los componentes
-                #Widget de las licencias
-                card_licenses = QWidget()
-                card_licenses.setObjectName("card")
+        #pantalla de carga
+        self._client_loading = LoadingScreen(self)
+        self._client_loading.setGeometry(self.rect())
+        self._client_loading.loading_screen(self.parentWidget())
+        self._client_loading.show()
+        self._client_loading.raise_()
 
-                #Frame que contiene la licencia
-                ind_licenses_frame = QHBoxLayout(card_licenses)
-                ind_licenses_frame.setContentsMargins(10, 5, 10, 5)
-                ind_licenses_frame.setSpacing(15)
+        #El hilo y el trabajador
+        window = self.parentWidget()
+        thread = QThread(window)
+        worker = ActionWorker(Licencias.licencias_clientes, cli_uuid)
+        worker.moveToThread(thread)
 
-                #Frame de los textos
-                info_licenses = QVBoxLayout()
-                info_licenses.setContentsMargins(0, 0, 0, 0)
-                info_licenses.setSpacing(6)
+        #Trabajador activo
+        active_jobs = getattr(window, "_client_details_jobs", None)
+        if active_jobs is None:
+            active_jobs = {}
+            window._client_details_jobs = active_jobs
+        active_jobs[thread] = worker
 
-                #Texto superior de la licencia
-                licenses_lic_text = QLabel(f"Licencia {licencia[0]} {licencia[1]}")
-                licenses_lic_text.setObjectName("p1")
-                info_licenses.addWidget(licenses_lic_text, alignment=Qt.AlignmentFlag.AlignLeft)
-
-                #Texto inferior del nombre
-                licenses_cli_text = QLabel(cliente[1])
-                licenses_cli_text.setObjectName("p2")
-                info_licenses.addWidget(licenses_cli_text, alignment=Qt.AlignmentFlag.AlignLeft)
-
-                #Fecha de caducidad
-                licenses_exp_text = QLabel(licencia[3])
-                licenses_exp_text.setObjectName("p3")
-                licenses_exp_text.setAlignment(Qt.AlignmentFlag.AlignVCenter)
-
-                #Layout para las acciones de los botones
-                action_licenses = QHBoxLayout()
-                action_licenses.setSpacing(12)
-
-                #Botón de actualizar
-                update_btn = CompactIconTextButton()
-                update_btn.setText("Actualizar")
-                update_btn.setObjectName("update_btn")
-                update_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "update.svg"
-                update_btn.setIcon(QIcon(str(update_path)))
-                update_btn.setIconSize(QSize(50, 50))
-                update_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-                action_licenses.addWidget(update_btn, alignment=Qt.AlignmentFlag.AlignRight)
-
-                #Función de actualizar
-                def update(lic_id):
-                    self.show_subscreen(
-                        lambda screen: screen.actualizarLic(lic_id), (910, 683), (1365, 1025)
-                    )
-
-                update_btn.clicked.connect(
-                    lambda _checked=False, lic_id = licencia[2]: update(lic_id)
-                )
-
-                #Botón de modificar
-                modify_btn = CompactIconTextButton()
-                modify_btn.setText("Editar")
-                modify_btn.setObjectName("modify_btn")
-                modify_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "modify.svg"
-                modify_btn.setIcon(QIcon(str(modify_path)))
-                modify_btn.setIconSize(QSize(50, 50))
-                modify_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-                action_licenses.addWidget(modify_btn, alignment=Qt.AlignmentFlag.AlignRight)
-
-                #Función de modificar
-                def modify(lic_id):
-                    self.show_subscreen(
-                        lambda screen: screen.modificarLic(lic_id), (910, 683), (1365, 1025)
-                    )
-
-                modify_btn.clicked.connect(
-                    lambda _checked=False, lic_id=licencia[2]: modify(lic_id)
-                )
-
-                #botón de borrar
-                delete_btn = CompactIconTextButton()
-                delete_btn.setText("Borrar")
-                delete_btn.setObjectName("delete_btn")
-                delete_path = Path(__file__).resolve().parent.parent / "resources" / "svg" / "trash_can.svg"
-                delete_btn.setIcon(QIcon(str(delete_path)))
-                delete_btn.setIconSize(QSize(50, 50))
-                delete_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-                action_licenses.addWidget(delete_btn, alignment=Qt.AlignmentFlag.AlignRight)
-
-                #Función de actualizar
-                def delete(lic_id):
-                    Licencias.eliminar_licencia(lic_id)
-
-                delete_btn.clicked.connect(
-                    lambda _checked=False, lic_id=licencia[2]: delete(lic_id)
-                )
-
-                #Agregar los layouts y todo lo demás
-                ind_licenses_frame.addLayout(info_licenses, 1)
-                ind_licenses_frame.addWidget(licenses_exp_text)
-                ind_licenses_frame.addLayout(action_licenses)
-                row_licenses.addWidget(card_licenses, 1)
-                see_frame.addLayout(row_licenses)
-        else:
-            #Texto indicando el resultado de la consulta
-            message = "No hay licencias registradas" if check_lic else str(licencias)
-            licenses_not_text = QLabel(message)
-            licenses_not_text.setObjectName("p3")
-            see_frame.addWidget(licenses_not_text)
+        #Acciones d los hilos y el trabajador
+        thread.started.connect(worker.action)
+        worker.finished.connect(self._on_client_details_loaded)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(
+            lambda thread=thread: active_jobs.pop(thread, None)
+        )
+        thread.start()
 
     def crearCliente(self, on_success=None):
         # Configuración de la pantalla

@@ -4,7 +4,7 @@ import re
 patron_correo = re.compile(r"\"?([-a-zA-Z0-9.`?{}]+@\w+\.\w+)\"?")
 patron_special = re.compile(r'[^a-zA-Z0-9 ]')
 
-def validar_login(correo, contrasena, err_text):
+def validar_login(correo, contrasena):
 
     #Texto de fallo (si falla)
     failtext = "Error al verificar:"
@@ -12,8 +12,7 @@ def validar_login(correo, contrasena, err_text):
     #Verificación de que haya algo
     if not correo or not contrasena:
         failtext += "\nIngresa tu correo y contraseña."
-        err_text.setText(failtext)
-        return False, False
+        return False, False, failtext
 
     #Verificadores de la contraseña
     fail = False
@@ -67,17 +66,15 @@ def validar_login(correo, contrasena, err_text):
 
     #Fallo
     if fail:
-        err_text.setText(failtext)
-        return False, False
+        return False, False, failtext
 
     # Si todo cumple        
     verity, is_admin = Users.login(correo, contrasena)
 
     if not verity:
         failtext += f"\n {is_admin}"
-        err_text.setText(failtext)
-        return False, False
-    return True, is_admin
+        return False, False, failtext
+    return True, is_admin, ""
 
 def buscar_admin():
     verity, message = Users.search_admin()
@@ -87,15 +84,14 @@ def buscar_admin():
 
     return verity, ""
 
-def new_register(nombre, correo, contrasena, confirmar, err_text):
+def new_register(nombre, correo, contrasena, confirmar):
     #Texto de fallo (si falla)
     failtext = "Error al verificar:"
 
     #Verificación de que haya algo
     if not nombre or not correo or not contrasena or not confirmar:
         failtext += "\nIngresa todos los datos."
-        err_text.setText(failtext)
-        return False
+        return False, failtext
 
     #Verificadores de la contraseña
     fail = False
@@ -153,14 +149,12 @@ def new_register(nombre, correo, contrasena, confirmar, err_text):
 
     #Fallo
     if fail:
-        err_text.setText(failtext)
-        return False
+        return False, failtext
 
     # Si todo cumple        
     verity, message = Admin.register(nombre, correo, contrasena, 1)
 
     if not verity:
         failtext += f"\n {message}"
-        err_text.setText(failtext)
-        return False
-    return True
+        return False, failtext
+    return True, message

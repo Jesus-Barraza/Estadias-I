@@ -1,5 +1,14 @@
 #Importaciones
-from PySide6.QtCore import QSettings, QEvent, QSize, Qt  # type: ignore[import-not-found]
+from PySide6.QtCore import (
+    QSettings,
+    QEvent,
+    QSize,
+    Qt,
+    QObject,
+    QThread,
+    Signal,
+    Slot,
+)  # type: ignore[import-not-found]
 from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
@@ -13,6 +22,8 @@ from PySide6.QtWidgets import (
 )  # type: ignore[import-not-found]
 from PySide6.QtGui import QPixmap, QIcon # type: ignore[import-not-found]
 from .model.start_funct import validar_login, buscar_admin, new_register
+from .component.message import Alert, AlertType, AlertAction
+from .component.loading import LoadingScreen
 from .menu import Interfaz
 from pathlib import Path
 import webbrowser
@@ -21,11 +32,54 @@ import webbrowser
 def dark_mode_enabled():
     return QSettings().value("appearance/dark_mode", False, type=bool)
 
+#Clase para cargar el login
+class LoginWorker(QObject):
+    #Función completo
+    completed = Signal(bool, bool, str)
 
-class Interface():
+    #Inicializador con los datos
+    def __init__(self, correo, contrasena):
+        super().__init__()
+        self.correo = correo
+        self.contrasena = contrasena
+
+    #Un slot que emite el completador (primera vez que veo esto btw)
+    @Slot()
+    def run(self):
+        self.completed.emit(*validar_login(self.correo, self.contrasena))
+
+#Clase para cargar el registro
+class RegisterWorker(QObject):
+    #Completo
+    completed = Signal(bool, str)
+
+    #Inicializador
+    def __init__(self, nombre, correo, contrasena, confirmar):
+        super().__init__()
+        self.datos = nombre, correo, contrasena, confirmar
+
+    #Slot que permite el completador
+    @Slot()
+    def run(self):
+        self.completed.emit(*new_register(*self.datos))
+
+#Clase para cargar la búsqueda de admin
+class BuscarAdminWorker(QObject):
+    completed = Signal(bool, str)
+
+    @Slot()
+    def run(self):
+        existe, error = buscar_admin()
+        self.completed.emit(existe, error)
+
+
+class Interface(QObject):
     def __init__(self, window):
         # Datos de la pantalla y abrir menu principal
-        super().__init__()
+        super().__init__(window)
+        self.window = window
+        self._admin_thread = None
+        self._admin_worker = None
         window.setWindowTitle("Programa de licencias")
         #window.setMaxumumSize(1920, 1080)
         window.setMinimumSize(1280, 720)
@@ -35,15 +89,50 @@ class Interface():
         window.setStyleSheet(css)
         self.mainmenu(window)
 
-        # Línea de verificación de nuevo usuario de admin
-        existe, error = buscar_admin()
+        #Inicio de verificación de admin
+        self._start_admin_check()
+
+    #Función de admin
+    def _start_admin_check(self):
+        #La cadena y el worker
+        thread = QThread(self.window)
+        worker = BuscarAdminWorker()
+        worker.moveToThread(thread)
+
+        #Funciones para el worker
+        thread.started.connect(worker.run)
+        worker.completed.connect(self._on_admin_checked)
+        worker.completed.connect(thread.quit)
+        worker.completed.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+
+        #Inicio de la cadena
+        self._admin_thread = thread
+        self._admin_worker = worker
+        thread.start()
+
+    #Función de slot de admin
+    @Slot(bool, str)
+    def _on_admin_checked(self, existe, error):
         if not existe:
             self.show_subscreen(
-                window,
-                lambda screen: screen.registro(),
+                self.window,
+                lambda screen: screen.registro(self.window),
                 (700, 550),
                 (1195, 800),
             )
+            if error:
+                Alert(
+                    parent=self.window,
+                    type="Error",
+                    title="Error de la base de datos",
+                    message=error,
+                    alert_type=AlertType.ERROR,
+                    actions=(AlertAction.OK,),
+                ).exec()
+
+        self._admin_thread = None
+        self._admin_worker = None
 
     def mainmenu(self, window):
         # Widget central
@@ -279,6 +368,14 @@ class Subscreen(QWidget):
         self.min_size = min_size
         self.max_size = max_size
 
+        #Componentes de la pantalla de carga
+        self._login_thread = None
+        self._login_worker = None
+        self._register_thread = None
+        self._login_thread = None
+        self._loading_screen = None
+
+        #Layout general
         self.overlay_layout = QVBoxLayout(self)
         self.overlay_layout.setContentsMargins(0, 0, 0, 0)
         self.overlay_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -289,6 +386,45 @@ class Subscreen(QWidget):
         if watched is self.parentWidget() and event.type() == QEvent.Type.Resize:
             self.setGeometry(watched.rect())
         return super().eventFilter(watched, event)
+
+    #El slot en el subscreen (con la clase asumo)
+    @Slot(bool, bool, str)
+    def _on_login_completed(self, verified, is_admin, message):
+        #Cuando se completa
+        loading_screen = self._loading_screen
+        self._loading_screen = None
+        if loading_screen is not None:
+            loading_screen.close()
+
+        #Funciones si se completan
+        self._login_worker = None
+        self._login_thread = None
+        self._login_button.setEnabled(True)
+        self._login_error_label.setText(message)
+
+        #Verifica
+        if verified:
+            self._login_window.setProperty("is_admin", is_admin)
+            self.close()
+            Interfaz(self._login_window)
+ 
+    @Slot(bool, str)
+    def _on_register_comp(self, verified, message):
+        #Pantalla de carga
+        loading_screen = self._loading_screen
+        self._loading_screen = None
+        if loading_screen is not None:
+            loading_screen.close()
+
+        #Funciones si se completan
+        self._register_worker = None
+        self._register_thread = None
+        self._register_button.setEnabled(True)
+        self._register_error_label.setText(message)
+
+        #Verificación
+        if verified:
+            self.close()
 
     def add_panel(self, panel):
         panel.setMinimumSize(*self.min_size)
@@ -418,6 +554,8 @@ class Subscreen(QWidget):
         hide_icon = QIcon(str(hide_return_path))
         show_btn.setIcon(show_icon)
         show_btn.setIconSize(QSize(45, 45))
+
+        #Layout de la inserción de contraseña
         password_layout = QGridLayout()
         password_layout.setContentsMargins(0, 0, 8, 15)
         password_layout.setSpacing(0)
@@ -453,11 +591,35 @@ class Subscreen(QWidget):
         def login(mail, password, err_text):
             correo = mail.text().strip()
             contrasena = password.text().strip()
-            verify, is_admin = validar_login(correo, contrasena, err_text)
-            if verify:
-                window.setProperty("is_admin", is_admin)
-                self.close()
-                Interfaz(window)
+
+            #Nombramiento de los atributos
+            self._login_window = window
+            self._login_button = button_login
+            self._login_error_label = err_text
+            button_login.setEnabled(False)
+
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._loading_screen = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+
+            #Creación del hilo de componente y ajusta parámetros
+            thread = QThread(window)
+            worker = LoginWorker(correo, contrasena)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.run)
+            worker.completed.connect(self._on_login_completed)
+            worker.completed.connect(thread.quit)
+            worker.completed.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Crea el componente
+            self._login_thread = thread
+            self._login_worker = worker
+            thread.start()
 
         button_login.clicked.connect(lambda: login(mail, password, err_text))
 
@@ -579,7 +741,7 @@ class Subscreen(QWidget):
         return self
 
     #Registro
-    def registro(self):
+    def registro(self, window):
         # Configuración de la pantalla
         self.setWindowTitle("Primer registro")
 
@@ -816,13 +978,40 @@ class Subscreen(QWidget):
 
         #Función del botón
         def register(name, mail, password, confirm_password, err_text):
+            #Componentes
             nombre = name.text().strip()
             correo = mail.text().strip()
             contrasena = password.text().strip()
             confirmar = confirm_password.text().strip()
-            verify = new_register(nombre, correo, contrasena, confirmar, err_text)
-            if verify:
-                self.close()
+
+            #Nombrar los componentes
+            self._register_window = window
+            self._register_button = button_register
+            self._register_error_label = err_text
+            button_register.setEnabled(False)
+
+            #Pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._loading_screen = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+
+            #Creación del componente, el hilo, y ajustar parámetros
+            thread = QThread(window)
+            worker = RegisterWorker(nombre, correo, contrasena, confirmar)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.run)
+            worker.completed.connect(self._on_register_comp)
+            worker.completed.connect(thread.quit)
+            worker.completed.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Crea el componente
+            self._register_thread = thread
+            self._register_worker = worker
+            thread.start()
 
         button_register.clicked.connect(
             lambda: register(user, mail, password, confirm_password, err_text)
