@@ -10,13 +10,18 @@ from PySide6.QtWidgets import (
     QPushButton,
     QLabel,
     QLineEdit,
+    QFileDialog,
+    QInputDialog,
+    QMessageBox,
     QTextEdit,
     QSizePolicy,
 )
 from PySide6.QtGui import QIcon, QPixmap # type: ignore[import-not-found]
 from .component.SwitchCheckBox import SwitchCheckBox
 from .model.extras_funct import Categorias, Administracion, Users
+from backend.db.copiadb import copiar_base_datos, restaurar_base_datos
 from pathlib import Path
+import sqlite3
 
 #Funciones del modo oscuro (enserio)
 def dark_mode_enabled():
@@ -664,7 +669,7 @@ class Extras():
         config_frame = QVBoxLayout()
         config_frame.setContentsMargins(15, 8, 15, 8)
         config_frame.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        config_frame.setSpacing(18)
+        config_frame.setSpacing(8)
 
         #Layout del scroll (para separarlo de las paredes)
         config_scroll_layout = QHBoxLayout()
@@ -708,6 +713,118 @@ class Extras():
 
         dark.toggled.connect(on_theme_changed)
 
+        #Opción de respaldo de base de datos
+        copy_option = QFrame(config_content)
+        copy_option.setObjectName("setting_row")
+        copy_option.setMinimumHeight(100)
+        copy_option.setMaximumHeight(125)
+        copy_option.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+        copy_layout = QHBoxLayout(copy_option)
+        copy_layout.setContentsMargins(22, 14, 18, 14)
+        copy_layout.setSpacing(20)
+
+        #Texto de indicación
+        copy_label = QLabel("Copia portable de la base de datos")
+        copy_label.setObjectName("p2")
+        copy_layout.addWidget(copy_label, alignment=Qt.AlignmentFlag.AlignLeft)
+
+        #Botón de copia
+        copy = QPushButton("Copiar")
+        copy.setObjectName("config_btn")
+        copy.setAccessibleName("copydb")
+        copy.setMinimumSize(QSize(25, 30))
+        copy.setToolTip("Crear una copia cifrada que puede restaurarse en otro equipo")
+        copy_layout.addWidget(copy, alignment=Qt.AlignmentFlag.AlignRight)
+        #Botón para restaurar la base de datos 
+        restore = QPushButton("Restaurar")
+        restore.setObjectName("config_btn")
+        restore.setAccessibleName("restoredb")
+        restore.setMinimumSize(QSize(25, 30))
+        restore.setToolTip("Restaurar una copia portable")
+        copy_layout.addWidget(restore, alignment=Qt.AlignmentFlag.AlignRight)
+        config_frame.addWidget(copy_option, alignment=Qt.AlignmentFlag.AlignTop)
+
+        def copy_db():
+            destination, _ = QFileDialog.getSaveFileName(
+                window,
+                "Guardar copia portable",
+                str(Path.home() / "licencias.licbackup"),
+                "Copias de licencias (*.licbackup)",
+            )
+            if not destination:
+                return
+            if not destination.lower().endswith(".licbackup"):
+                destination += ".licbackup"
+
+            password, accepted = QInputDialog.getText(
+                window,
+                "Proteger copia",
+                "Contraseña (mínimo 12 caracteres):",
+                QLineEdit.EchoMode.Password,
+            )
+            if not accepted:
+                return
+
+            confirmation, accepted = QInputDialog.getText(
+                window,
+                "Confirmar contraseña",
+                "Vuelve a escribir la contraseña:",
+                QLineEdit.EchoMode.Password,
+            )
+            if not accepted:
+                return
+            if password != confirmation:
+                QMessageBox.warning(window, "Copia portable", "Las contraseñas no coinciden.")
+                return
+
+            try:
+                copiar_base_datos(destination, password)
+            except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
+                QMessageBox.critical(window, "Error al crear la copia", str(error))
+                return
+
+            QMessageBox.information(
+                window,
+                "Copia portable",
+                f"La copia cifrada se guardó en:\n{destination}",
+            )
+
+        def restore_db():
+            source, _ = QFileDialog.getOpenFileName(
+                window,
+                "Seleccionar copia portable",
+                str(Path.home()),
+                "Copias de licencias (*.licbackup)",
+            )
+            if not source:
+                return
+
+            password, accepted = QInputDialog.getText(
+                window,
+                "Restaurar copia",
+                "Contraseña de la copia:",
+                QLineEdit.EchoMode.Password,
+            )
+            if not accepted:
+                return
+
+            try:
+                restaurar_base_datos(source, password)
+            except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
+                QMessageBox.critical(window, "Error al restaurar la copia", str(error))
+                return
+
+            QMessageBox.information(
+                window,
+                "Restauración preparada",
+                "La copia se restaurará al iniciar el programa nuevamente. "
+                "Cierra y vuelve a abrir la aplicación.",
+            )
+
+        copy.clicked.connect(copy_db)
+        restore.clicked.connect(restore_db)
+
         #Texto indicativo de actualización
         text = QLabel("""No hay más opciones disponibles,
         favor de sugerir mediante el contacto
@@ -731,7 +848,7 @@ class Subpantalla(QWidget):
     def __init__(self, parent, min_size, max_size):
         super().__init__(parent)
         self.setObjectName("subscreenOverlay")
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_Stylecopyackground, True)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.min_size = min_size
         self.max_size = max_size

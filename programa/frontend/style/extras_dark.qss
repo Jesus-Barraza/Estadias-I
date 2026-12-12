@@ -185,6 +185,22 @@ QPushButton {
     border: none;
 }
 
+QPushButton#config_btn {
+    border: 1px solid rgb(174, 174, 174);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #E8EDF5;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+QPushButton#config_btn:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+QPushButton#config_btn:pressed {
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
 QPushButton#back_button,
 QPushButton#show_btn,
 QPushButton#search_btn {

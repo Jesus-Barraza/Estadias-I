@@ -12,5 +12,18 @@
 #archivo key (esto es relevante por seguridad y será asignado exclusivamente a la empresa)
 *.key
 
+#archivo iss (por temas de relevancia)
+*.iss
+!instalador.iss
+
 #Archivos para probar
 testdb.py
+
+#archivos del generador
+*.spec
+/build/
+/dist/
+/Output/
+
+#caché
+/__pycache__/
