@@ -1,5 +1,6 @@
 #Importaciones
 import logging
+import subprocess
 from pathlib import Path
 from PySide6.QtCore import QEvent, QSettings, QSize, Qt, QStandardPaths, QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon
@@ -56,6 +57,7 @@ class ActualizarPantalla(QWidget):
         self._updater = Actualizador()
         self._release = None
         self._downloaded_path = None
+        self._close_after_worker = False
         self._show_result = False
         self._panel_created = False
 
@@ -118,9 +120,13 @@ class ActualizarPantalla(QWidget):
 
     #Cuando el worker finalize
     def _on_worker_finished(self, worker):
+        should_close = self._worker is worker and self._close_after_worker
         if self._worker is worker:
             self._worker = None
         worker.deleteLater()
+        if should_close:
+            self._close_after_worker = False
+            self.window().close()
 
     #Yo el exitoso (????????)
     def _on_success(self, worker, operation, result):
@@ -142,11 +148,22 @@ class ActualizarPantalla(QWidget):
             return
 
         self._downloaded_path = Path(result)
-        self.status_label.setText(
-            f"Descarga verificada y guardada en:\n{self._downloaded_path}"
-        )
-        self.action_button.setText("Abrir carpeta de descarga")
-        self.action_button.setEnabled(True)
+        try:
+            subprocess.Popen(
+                [str(self._downloaded_path)],
+                cwd=str(self._downloaded_path.parent),
+            )
+        except OSError as error:
+            self.status_label.setText(
+                f"El instalador se descargó, pero no se pudo iniciar:\n{error}"
+            )
+            self.action_button.setText("Abrir carpeta de descarga")
+            self.action_button.setEnabled(True)
+            return
+
+        self.status_label.setText("Instalador iniciado. Cerrando la aplicación...")
+        self.action_button.setEnabled(False)
+        self._close_after_worker = True
 
     #Si hay un error
     def _on_error(self, worker, message):

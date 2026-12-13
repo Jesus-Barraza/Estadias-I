@@ -99,7 +99,7 @@ class Interface():
             raise RuntimeError(f"No se pudo cargar el logo: {logo_path}")
         image.setPixmap(
             logo.scaled(
-                QSize(390, 390),
+                QSize(360, 360),
                 Qt.AspectRatioMode.KeepAspectRatio,
                 Qt.TransformationMode.SmoothTransformation,
             )

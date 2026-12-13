@@ -1,6 +1,6 @@
 # programa/configuracion.py
 
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.9.1"
 
 GITHUB_OWNER = "Jesus-Barraza"
 GITHUB_REPO = "Estadias-I"

@@ -9,7 +9,7 @@ import re
 import sys
 
 #Patrones
-patron_correo = re.compile(r"\"?([-a-zA-Z0-9.`?{}]+@\w+\.\w+)\"?")
+patron_correo = re.compile(r"\"?([a-zA-Z0-9.`?{}_-]+@\w+\.\w+)\"?")
 patron_fecha = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 patron_telefono = re.compile(
     r"(?:\+\d{1,3}|\(\+?\d{1,3}\))?[\s.-]*(?:\(\d{1,4}\)|\d)[\d\s.-]*"

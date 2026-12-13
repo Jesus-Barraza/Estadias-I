@@ -848,7 +848,7 @@ class Subpantalla(QWidget):
     def __init__(self, parent, min_size, max_size):
         super().__init__(parent)
         self.setObjectName("subscreenOverlay")
-        self.setAttribute(Qt.WidgetAttribute.WA_Stylecopyackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.min_size = min_size
         self.max_size = max_size
