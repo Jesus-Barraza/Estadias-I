@@ -22,4 +22,4 @@ testdb.py
 /Output/
 
 #caché
-/__pycache__/
+.pyc
