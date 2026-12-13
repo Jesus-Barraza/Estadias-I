@@ -14,3 +14,12 @@
 
 #Archivos para probar
 testdb.py
+
+#archivos del generador
+*.spec
+/build/
+/dist/
+/Output/
+
+#caché
+/__pycache__/
