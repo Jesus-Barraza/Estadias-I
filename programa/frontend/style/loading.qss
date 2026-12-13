@@ -1,0 +1,8 @@
+QWidget#subscreenOverlay {
+    background-color: rgba(0, 0, 0, 120);
+}
+
+QFrame#loadingPanel {
+    background-color: white;
+    border: 5px solid black;
+}

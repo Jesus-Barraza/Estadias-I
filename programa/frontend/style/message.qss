@@ -1,0 +1,57 @@
+QMessageBox {
+    background-color: white;
+    border-radius: 1px;
+}
+
+QMessageBox#info_msg {
+    border: 2px solid black;
+}
+
+QMessageBox#warn_msg {
+    border: 2px solid #E6D119;
+}
+
+QMessageBox#err_msg {
+    border: 2px solid #DE171B;
+}
+
+QLabel {
+    background-color: rgba(0, 0, 0, 0);
+    font-size: 22px;
+    font-weight: normal;
+    color: black;
+}
+
+QPushButton {
+    min-width: 90px;
+    min-height: 50px;
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    border: none;
+    border-radius: 10px;
+}
+
+QPushButton#acc_btn, QPushButton#ok_btn {
+    background-color: #0963AF;
+}
+
+QPushButton#acc_btn:hover, QPushButton#ok_btn:hover {
+    background-color: #0a4778;
+}
+
+QPushButton#acc_btn:pressed, QPushButton#ok_btn:pressed {
+    background-color: #082c63;
+}
+
+QPushButton#can_btn {
+    background-color: #DE171B;
+}
+
+QPushButton#can_btn:hover {
+    background-color: #890d0f;
+}
+
+QPushButton#can_btn:pressed {
+    background-color: #670709;
+}

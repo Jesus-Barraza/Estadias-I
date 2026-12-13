@@ -15,12 +15,12 @@ class Categorias():
             return False, "Inserte datos correspondientes"
 
         try: 
-            per = int(per)
-            num_us = int(num_us)
+            periodo = int(per)
+            usuarios = int(num_us)
         except (ValueError, TypeError) as e:
-            return False, f"{e}, Periodo y número de usuarios son números"
+            return False, f"{e}, Periodo y número de usuarios deben de ser números"
 
-        return Licenses_categories.crear_categoria(cat_name, cat_type, num_us, desc, url, per)
+        return Licenses_categories.crear_categoria(cat_name, cat_type, usuarios, desc, url, periodo)
 
     #Función de modificar licencia
     @staticmethod

@@ -1,14 +1,14 @@
 from pathlib import Path
 from PySide6.QtGui import QIcon  # type: ignore[import-not-found]
 from PySide6.QtWidgets import QApplication, QMainWindow  # type: ignore[import-not-found]
-from frontend.start import Interface
-#from frontend.menu import Interfaz
+#from frontend.start import Interface
+from frontend.menu import Interfaz
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        #Interfaz(self)
-        Interface(self)
+        self.Interface = Interfaz(self)
+        #self.interface = Interface(self)
 
 if __name__ == "__main__":
     app = QApplication([])
