@@ -140,7 +140,8 @@ QScrollBar#terms_scrollbar::add-line:vertical {
     height: 0;
 }
 
-QPushButton#button_login, QPushButton#session_btn, QPushButton#about_btn, QPushButton#button_register {
+QPushButton#button_login, QPushButton#session_btn, QPushButton#about_btn,
+QPushButton#button_register, QPushButton#update_check_btn {
     border: 5px solid black;
     border-radius: 25px;
     background-color: #efefef;
@@ -152,12 +153,16 @@ QPushButton#button_login, QPushButton#session_btn, QPushButton#about_btn, QPushB
     padding: 0;
 }
 
-QPushButton#button_login:hover, QPushButton#session_btn:hover, QPushButton#about_btn:hover, QPushButton#button_register:hover {
+QPushButton#button_login:hover, QPushButton#session_btn:hover,
+QPushButton#about_btn:hover, QPushButton#button_register:hover,
+QPushButton#update_check_btn:hover {
     background-color: #dfdfdf;
 }
 
 
-QPushButton#button_login:pressed, QPushButton#session_btn:pressed, QPushButton#about_btn:pressed, QPushButton#button_register:pressed {
+QPushButton#button_login:pressed, QPushButton#session_btn:pressed,
+QPushButton#about_btn:pressed, QPushButton#button_register:pressed,
+QPushButton#update_check_btn:pressed {
     background-color: #656565;
 }
 

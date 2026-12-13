@@ -1,21 +1,27 @@
 #Importaciones
 from backend.action import Licenses, Clients, Licenses_categories
+from backend.db.credential_store import load_or_create_key
+from backend.db.paths import DATABASE_PATH
 from cryptography.fernet import Fernet
 from datetime import date, timedelta
 from pathlib import Path
 import re
+import sys
 
 #Patrones
-patron_correo = re.compile(r"\"?([-a-zA-Z0-9.`?{}]+@\w+\.\w+)\"?")
+patron_correo = re.compile(r"\"?([a-zA-Z0-9.`?{}_-]+@\w+\.\w+)\"?")
 patron_fecha = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 patron_telefono = re.compile(
     r"(?:\+\d{1,3}|\(\+?\d{1,3}\))?[\s.-]*(?:\(\d{1,4}\)|\d)[\d\s.-]*"
 )
 
-#Clave secreta
-key_path = Path(__file__).resolve().parents[2] / "secret.key"
-with key_path.open("rb") as file:
-    key = file.read()
+_KEY_PATH = Path(__file__).resolve().parents[2] / "secret.key"
+
+_legacy_key_paths = [_KEY_PATH]
+if getattr(sys, "frozen", False):
+    _legacy_key_paths.append(Path(sys.executable).resolve().parent / "secret.key")
+
+key = load_or_create_key(DATABASE_PATH, _legacy_key_paths)
 
 #Clase de clientes
 class Clientes():

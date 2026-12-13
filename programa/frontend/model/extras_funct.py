@@ -3,7 +3,7 @@ from backend.action import Licenses_categories
 from backend.session import Users, Admin
 import re
 
-patron_correo = re.compile(r"\"?([-a-zA-Z0-9.`?{}]+@\w+\.\w+)\"?")
+patron_correo = re.compile(r"\"?([a-zA-Z0-9.`?{}_-]+@\w+\.\w+)\"?")
 patron_special = re.compile(r'[^a-zA-Z0-9 ]')
 
 #Clase de categorías de licencia
