@@ -24,6 +24,7 @@ from PySide6.QtGui import QPixmap, QIcon # type: ignore[import-not-found]
 from .model.start_funct import validar_login, buscar_admin, new_register
 from .component.message import Alert, AlertType, AlertAction
 from .component.loading import LoadingScreen
+from .component.update_screen import ActualizarPantalla
 from .menu import Interfaz
 from pathlib import Path
 import webbrowser
@@ -88,6 +89,8 @@ class Interface(QObject):
         css = style_path.read_text(encoding="utf-8")
         window.setStyleSheet(css)
         self.mainmenu(window)
+        self.update_screeb = ActualizarPantalla(window)
+        self.update_button.clicked.connect(self.update_screen.comprobar_manualmente)
 
         #Inicio de verificación de admin
         self._start_admin_check()
@@ -115,9 +118,9 @@ class Interface(QObject):
     @Slot(bool, str)
     def _on_admin_checked(self, existe, error):
         if not existe:
-            self.show_subscreen(
+            registration_screen = self.show_subscreen(
                 self.window,
-                lambda screen: screen.registro(self.window),
+                lambda screen: screen.registro(),
                 (700, 550),
                 (1195, 800),
             )
@@ -130,6 +133,11 @@ class Interface(QObject):
                     alert_type=AlertType.ERROR,
                     actions=(AlertAction.OK,),
                 ).exec()
+            registration_screen.destroyed.connect(
+                self.update_screen.comprobar_al_inicio()
+            )
+        else:
+            self.update_screen.comprobar_al_inicio()
 
         self._admin_thread = None
         self._admin_worker = None
@@ -180,7 +188,7 @@ class Interface(QObject):
             raise RuntimeError(f"No se pudo cargar el logo: {logo_path}")
         image.setPixmap(
             logo.scaled(
-                QSize(405, 405),
+                QSize(360, 360),
                 Qt.AspectRatioMode.KeepAspectRatio,
                 Qt.TransformationMode.SmoothTransformation,
             )
@@ -209,6 +217,20 @@ class Interface(QObject):
 
         #Abrir la pantalla de acerca de
         about.clicked.connect(lambda: self.about(window))
+
+        #Botón de actualizaciones
+        update_button = QPushButton("Buscar actualizaciones")
+        update_button.setObjectName("update_check_btn")
+        update_button.setFixedHeight(50)
+        update_button.setFixedWidth(400)
+        update_button.setToolTip("Comprobar si hay una versión nueva")
+        main_layout.addWidget(
+            update_button,
+            4,
+            0,
+            alignment=Qt.AlignmentFlag.AlignHCenter,
+        )
+        self.update_button = update_button
 
         # Añadir el panel al contenedor central
         root_layout.addWidget(panel, alignment=Qt.AlignmentFlag.AlignCenter)
