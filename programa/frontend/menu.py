@@ -145,6 +145,12 @@ class Interfaz(QObject):
         window.setMinimumSize(1280, 720)
         self.dark_mode = dark_mode_enabled()
         self.is_admin = bool(window.property("is_admin"))
+        self.on_success = None
+        self._delete_loading = None
+        self._delete_thread = None
+        self._delete_worker = None
+        self._delete_window = None
+        self._delete_on_success = None
         style_path = apply_theme(self.dark_mode)
         css = style_path.read_text(encoding="utf-8")
         svg_path = Path(__file__).resolve().parent.parent / "resources" / "svg"
@@ -209,6 +215,83 @@ class Interfaz(QObject):
         thread.finished.connect(receiver.deleteLater)
         thread.start()
 
+    def eliminar(self, window, function, on_success=None, *args):
+        action = Alert(
+            parent=window,
+            type="Advertencia",
+            title="¿Estás seguro de eliminar?",
+            message="Esta acción no se puede deshacer.",
+            alert_type=AlertType.WARNING,
+            actions=(AlertAction.ACCEPT, AlertAction.CANCEL),
+        ).exec()
+
+        if action != AlertAction.ACCEPT:
+            return
+
+        loading = LoadingScreen(window)
+        loading.setGeometry(window.rect())
+        loading.loading_screen(window)
+        loading.show()
+        loading.raise_()
+
+        thread = QThread(window)
+        worker = ActionWorker(function, *args)
+
+        self._delete_loading = loading
+        self._delete_thread = thread
+        self._delete_worker = worker
+        self._delete_window = window
+        self._delete_on_success = on_success
+
+        worker.moveToThread(thread)
+        thread.started.connect(worker.action)
+        worker.finished.connect(self._on_eliminar)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.start()
+
+    @Slot(object)
+    def _on_eliminar(self, result):
+        loading = self._delete_loading
+        self._delete_loading = None
+        if loading is not None:
+            loading.close()
+
+        window = self._delete_window
+        self._delete_window = None
+
+        if isinstance(result, tuple):
+            confirm, msg = result
+        else:
+            confirm = bool(result)
+            msg = "La operación se realizó con éxito" if confirm else "No se pudo completar la eliminación"
+
+        if not confirm:
+            Alert(
+                parent=window,
+                type="Error",
+                title="Error al eliminar",
+                message=str(msg),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        Alert(
+            parent=window,
+            type="Información",
+            title="Eliminación completada",
+            message=str(msg),
+            alert_type=AlertType.INFORMATION,
+            actions=(AlertAction.OK,),
+        ).exec()
+
+        callback = self._delete_on_success
+        self._delete_on_success = None
+        if callback is not None:
+            callback()
+
     #Parte superior de la pantalla
     def upper(self, window, main, num):
         #Frame vertical para contener y espaciar
@@ -242,7 +325,17 @@ class Interfaz(QObject):
 
             #Acciones
             window.setProperty("is_admin", False)
-            window.interface = Interface(window)
+            try:
+                window.interface = Interface(window)
+            except (OSError, RuntimeError) as error:
+                Alert(
+                    parent=window,
+                    type="Error",
+                    title="Error al cerrar sesión",
+                    message=f"No se pudo volver al inicio:\n{error}",
+                    alert_type=AlertType.ERROR,
+                    actions=(AlertAction.OK,),
+                ).exec()
         
         exit_button.clicked.connect(funcion_exit)
 
@@ -435,7 +528,7 @@ class Interfaz(QObject):
                 #Función de actualizar
                 def update(ide):
                     self.show_subscreen(
-                        window, lambda screen: screen.actualizarLic(ide, on_success=refresh_licenses), (910, 683), (1365, 1025)
+                        window, lambda screen: screen.actualizarLic(window, ide, on_success=refresh_licenses), (910, 683), (1365, 1025)
                     )
 
                 update_btn.clicked.connect(
@@ -456,7 +549,7 @@ class Interfaz(QObject):
                 def modify(lic_id):
                     self.show_subscreen(
                         window,
-                        lambda screen: screen.modificarLic(lic_id, on_success=refresh_licenses),
+                        lambda screen: screen.modificarLic(window, lic_id, on_success=refresh_licenses),
                         (910, 683),
                         (1365, 1025),
                     )
@@ -477,8 +570,12 @@ class Interfaz(QObject):
 
                 #Función de actualizar
                 def delete(ide):
-                    Licencias.eliminar_licencia(ide)
-                    refresh_licenses()
+                    self.eliminar(
+                        window,
+                        Licencias.eliminar_licencia,
+                        refresh_licenses,
+                        ide,
+                    )
 
                 delete_btn.clicked.connect(
                     lambda _checked=False, lic_id=list[i][0]: delete(lic_id)
@@ -530,7 +627,7 @@ class Interfaz(QObject):
         #Función para refrescar clientes (eso sirve para más tarde)
         def refresh_clients():
             search.clear()  
-            self.cargar_lista_clientes(
+            self.cargar_listas(
                 window, frame, search, Clientes.lista_clientes
             )
 
@@ -588,7 +685,7 @@ class Interfaz(QObject):
 
             def modify(cli_uuid):
                 self.show_subscreen(
-                    window, lambda screen: screen.modificarCliente(cli_uuid, on_success=refresh_clients), (910, 683), (1365, 1025)
+                    window, lambda screen: screen.modificarCliente(window, cli_uuid, on_success=refresh_clients), (910, 683), (1365, 1025)
                 )
 
             modify_btn.clicked.connect(
@@ -604,8 +701,12 @@ class Interfaz(QObject):
             action_clients.addWidget(delete_btn)
 
             def delete(uuid):
-                Clientes.eliminar_cliente(uuid)
-                refresh_clients()
+                self.eliminar(
+                    window,
+                    Clientes.eliminar_cliente,
+                    refresh_clients,
+                    uuid,
+                )
 
             delete_btn.clicked.connect(
                 lambda _checked=False, cli_uuid=client[0]: delete(cli_uuid)
@@ -760,7 +861,7 @@ class Interfaz(QObject):
         #Función del botón de agregar clientes
         def add():
             self.show_subscreen(
-                window, lambda screen: screen.crearCliente(on_success=refresh_clients), (910, 683), (1365, 1025)
+                window, lambda screen: screen.crearCliente(window, on_success=refresh_clients), (910, 683), (1365, 1025)
             )
 
         add_clients_btn.clicked.connect(lambda: add())
@@ -874,7 +975,10 @@ class Interfaz(QObject):
         def add_lic():
             self.show_subscreen(
                 window,
-                lambda screen: screen.crearLicPt1(on_success=refresh_licenses),
+                lambda screen: screen.crearLicPt1(
+                    window,
+                    on_success=refresh_licenses,
+                ),
                 (910, 683),
                 (1365, 1025),
             )
@@ -967,6 +1071,21 @@ class Subpantalla(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.min_size = min_size
         self.max_size = max_size
+        self._add_license_on_success = None
+        self._add_license_thread = None
+        self._add_license_worker = None
+        self._add_client_thread = None
+        self._add_client_worker = None
+        self._license_step_loading = None
+        self._license_step_thread = None
+        self._license_step_worker = None
+        self._license_step_button = None
+        self._license_step_window = None
+        self._license_step_on_success = None
+        self._license_step_data = None
+        self._license_action = None
+        self._client_action = None
+        self._add_client_on_success = None
 
         self.overlay_layout = QVBoxLayout(self)
         self.overlay_layout.setContentsMargins(0, 0, 0, 0)
@@ -1019,7 +1138,161 @@ class Subpantalla(QWidget):
         self._client_phone.setText(cliente[3] or "")
         self.lista_licencias(cliente, licencias, self._client_license_frame)
 
+    @Slot(object)
+    def _on_license_step_completed(self, result):
+        loading = self._license_step_loading
+        self._license_step_loading = None
+        if loading is not None:
+            loading.close()
+
+        if self._license_step_button is not None:
+            self._license_step_button.setEnabled(True)
+
+        verify, message = result
+        if not verify:
+            Alert(
+                parent=self,
+                type="Error",
+                title="Error al crear",
+                message=str(message),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        window = self._license_step_window
+        on_success = self._license_step_on_success
+        client, category, email, password = self._license_step_data
+
+        self.show_subscreen(
+            lambda screen: screen.crearLicPt2(
+                window,
+                client,
+                category,
+                email,
+                password,
+                on_success=on_success,
+            ),
+            (910, 683),
+            (1365, 1025),
+        )
+        self.close()
+
+    @Slot(object)
+    def _on_license_action(self, result):
+        confirm, msg = result
+
+        #Pantalla de carga
+        loading = self._client_loading
+        self._client_loading = None
+        if loading is not None:
+            loading.close()
+
+        #Textos de categoría
+        action = self._license_action or "operación"
+        self._license_action = None
+        action_labels = {
+            "crear": ("crear", "creación"),
+            "actualizar": ("actualizar", "actualización"),
+            "modificar": ("modificar", "modificación"),
+        }
+        action_verb, action_noun = action_labels.get(
+            action,
+            (action, action),
+        )
+
+        #Pantalla de error
+        if not confirm:
+            Alert(
+                parent=self,
+                type="Error",
+                title=f"Error al {action_verb}",
+                message=str(msg),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        #Pantalla de confirmación
+        Alert(
+            parent=self,
+            type="Información",
+            title=f"Información de {action_noun}",
+            message=str(msg),
+            alert_type=AlertType.INFORMATION,
+            actions=(AlertAction.OK,),
+        ).exec()
+
+        #Acciones finales
+        self.close()
+        if self._add_license_on_success is not None:
+            callback = self._add_license_on_success
+            self._add_license_on_success = None
+            callback()
+
+    @Slot(object)
+    def _on_client_action(self, result):
+        #Desencapsular los resultados
+        confirm, msg = result
+
+        #Pantalla de carga
+        loading = self._client_loading
+        self._client_loading = None
+        if loading is not None:
+            loading.close()
+
+        #Nombre de las acciones de cliente
+        action = self._client_action or "operación"
+        self._client_action = None
+        action_labels = {
+            "crear": ("crear", "creación"),
+            "modificar": ("modificar", "modificación"),
+        }
+        action_verb, action_noun = action_labels.get(
+            action,
+            (action, action),
+        )
+
+        #Pantalla de error
+        if not confirm:
+            Alert(
+                parent=self,
+                type="Error",
+                title=f"Error al {action_verb}",
+                message=str(msg),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        #Pantalla de confirmación
+        Alert(
+            parent=self,
+            type="Información",
+            title=f"Información de {action_noun}",
+            message=str(msg),
+            alert_type=AlertType.INFORMATION,
+            actions=(AlertAction.OK,),
+        ).exec()
+
+        #Acciones finales
+        self.close()
+        if self._add_client_on_success is not None:
+            callback = self._add_client_on_success
+            self._add_client_on_success = None
+            callback()
+
     def lista_licencias(self, cliente, licencias, frame):
+        window = self.parentWidget()
+
+        def refresh_client_details():
+            self.show_subscreen(
+                lambda screen: screen.verCliente(cliente[0]),
+                (910, 683),
+                (1365, 1025),
+            )
+            self.close()
+
         if not licencias:
             message = QLabel("No hay licencias registradas")
             message.setObjectName("p3")
@@ -1075,7 +1348,11 @@ class Subpantalla(QWidget):
 
             def update(lic_id):
                 self.show_subscreen(
-                    lambda screen: screen.actualizarLic(lic_id),
+                    lambda screen: screen.actualizarLic(
+                        window,
+                        lic_id,
+                        on_success=refresh_client_details,
+                    ),
                     (910, 683),
                     (1365, 1025),
                 )
@@ -1100,7 +1377,11 @@ class Subpantalla(QWidget):
 
             def modify(lic_id):
                 self.show_subscreen(
-                    lambda screen: screen.modificarLic(lic_id),
+                    lambda screen: screen.modificarLic(
+                        window,
+                        lic_id,
+                        on_success=refresh_client_details,
+                    ),
                     (910, 683),
                     (1365, 1025),
                 )
@@ -1124,7 +1405,12 @@ class Subpantalla(QWidget):
             action_licenses.addWidget(delete_btn, alignment=Qt.AlignmentFlag.AlignRight)
 
             def delete(lic_id):
-                Licencias.eliminar_licencia(lic_id)
+                self.eliminar(
+                    window,
+                    Licencias.eliminar_licencia,
+                    refresh_client_details,
+                    lic_id,
+                )
 
             delete_btn.clicked.connect(
                 lambda _checked=False, lic_id=licencia[2]: delete(lic_id)
@@ -1198,7 +1484,7 @@ class Subpantalla(QWidget):
         calendar.clicked.connect(action_calendar)
 
     #Crear licencia parte 1
-    def crearLicPt1 (self, on_success=None):
+    def crearLicPt1 (self, window, on_success=None):
         # Configuración de la pantalla
         self.setWindowTitle("Crear licencia")
 
@@ -1341,25 +1627,48 @@ class Subpantalla(QWidget):
             email = mail.text().strip()
             password = passw.text().strip()
 
-            verify, message = Licencias.crear_licencia1(client, category, email, password)
+            loading_screen = LoadingScreen(self)
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            after.setEnabled(False)
 
-            if verify:
-                self.show_subscreen(
-                    lambda screen: screen.crearLicPt2(
-                        client, category, email, password, on_success=on_success
-                    ),
-                    (910, 683),
-                    (1365, 1025),
-                )
-                self.close()
-            else:
-                print(message)
+            self._license_step_loading = loading_screen
+            self._license_step_button = after
+            self._license_step_window = window
+            self._license_step_on_success = on_success
+            self._license_step_data = (
+                client,
+                category,
+                email,
+                password,
+            )
+
+            thread = QThread(window)
+            worker = ActionWorker(
+                Licencias.crear_licencia1,
+                client,
+                category,
+                email,
+                password,
+            )
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            worker.finished.connect(self._on_license_step_completed)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            self._license_step_thread = thread
+            self._license_step_worker = worker
+            thread.start()
             
         after.clicked.connect(lambda: conexion(owner, category, mail, password))
 
         panel_layout.addLayout(action, 5, 0, 5, 2)
 
-    def crearLicPt2 (self, client, category, email, password, on_success=None):
+    def crearLicPt2 (self, window, client, category, email, password, on_success=None):
         # Configuración de la pantalla
         self.setWindowTitle("Crear licencia")
 
@@ -1387,7 +1696,10 @@ class Subpantalla(QWidget):
         #Función del botón de retorno
         def goBack():
             self.show_subscreen(
-                lambda screen: screen.crearLicPt1(on_success=on_success),
+                lambda screen: screen.crearLicPt1(
+                    window,
+                    on_success=on_success,
+                ),
                 (910, 683),
                 (1365, 1025),
             )
@@ -1412,16 +1724,18 @@ class Subpantalla(QWidget):
         panel_layout.addLayout(title_layout, 0, 0, 1, 3)
 
         #Texto de instrucciones
-        login_url = Categorias.hipervinculo_categoria(category)
+        _, login_url = Categorias.hipervinculo_categoria(category)
+        _, client_name = Clientes.nombre_cliente(client)
+        _, category_name = Categorias.nombre_categoria(category)
         if login_url:
             login_text = f'<a href="{escape_html(login_url, quote=True)}">INICIAR SESIÓN</a>'
         else:
             print("No se encontró el hipervínculo de la categoría.")
             login_text = "INICIAR SESIÓN"
         instruction = QLabel(
-            f"Para crear la licencia de {escape_html(Clientes.nombre_cliente(client))},<br>"
+            f"Para crear la licencia de {escape_html(client_name)},<br>"
             f"es requerido {login_text} en la página de la<br>"
-            f"licencia {escape_html(Categorias.nombre_categoria(category))} para poder introducir la licencia"
+            f"licencia {escape_html(category_name)} para poder introducir la licencia"
         )
         instruction.setObjectName("l1")
         instruction.setTextFormat(Qt.TextFormat.RichText)
@@ -1581,31 +1895,60 @@ class Subpantalla(QWidget):
 
         #Función del botón de seguir
         def conexion(code, register, finish):
+            #Los datos de uso
             key = code.text().strip()
             start = register.text().strip()
             end = finish.text().strip()
-            verify, message = Licencias.crear_licencia2(client, category, email, password, key, start, end)
 
-            if verify:
-                self.close()
-                if on_success is not None:
-                    on_success()
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_license_on_success = on_success
 
-            print(message)
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Licencias.crear_licencia2, client, category, email, password, key, start, end)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._license_action = "crear"
+            worker.finished.connect(self._on_license_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_license_thread = thread
+            self._add_license_worker = worker
+            thread.start()
 
         after.clicked.connect(lambda: conexion(key, startdate, enddate))
 
         panel_layout.addLayout(action, 6, 0, 6, 3)
 
-    def actualizarLic(self, identity, on_success=None):
+    def actualizarLic(self, window, identity, on_success=None):
+        #Función de la lista
+        confirm, list = Licencias.licencia_especifica(identity)
+
+        if not confirm:
+            Alert(
+                parent = self.windowFilePath,
+                type = "Error",
+                title = "Error al llamar la categoría",
+                message = str(list),
+                alert_type = AlertType.ERROR,
+                actions = (AlertAction.OK,),
+            ).exec()
+            return
+
         # Configuración de la pantalla
         self.setWindowTitle("Actualizar licencia")
 
         #Formatos
         formato = "yyyy-MM-dd"
-
-        #Función de la lista
-        _, list = Licencias.licencia_especifica(identity)
 
         #Frame que muestra los datos
         panel = QFrame(self)
@@ -1624,16 +1967,18 @@ class Subpantalla(QWidget):
         panel_layout.addWidget(update_lic_t1, 0, 0, 1, 2, alignment=Qt.AlignmentFlag.AlignCenter)
 
         #Texto de instrucciones
-        login_url = Categorias.hipervinculo_categoria(list[1])
+        _, login_url = Categorias.hipervinculo_categoria(list[1])
+        _, client_name = Clientes.nombre_cliente(list[0])
+        _, category_name = Categorias.nombre_categoria(list[1])
         if login_url:
             login_text = f'<a href="{escape_html(login_url, quote=True)}">INICIAR SESIÓN</a>'
         else:
             print("No se encontró el hipervínculo de la categoría.")
             login_text = "INICIAR SESIÓN"
         instruction = QLabel(
-            f"Para actualizar la licencia de {escape_html(Clientes.nombre_cliente(list[0]))},<br>"
+            f"Para actualizar la licencia de {escape_html(client_name)},<br>"
             f"es requerido {login_text} en la página de la<br>"
-            f"licencia {escape_html(Categorias.nombre_categoria(list[1]))} para poder introducir la licencia"
+            f"licencia {escape_html(category_name)} para poder introducir la licencia"
         )
         instruction.setObjectName("l1")
         instruction.setTextFormat(Qt.TextFormat.RichText)
@@ -1802,17 +2147,48 @@ class Subpantalla(QWidget):
             inicio = startdate.text().strip()
             final = enddate.text().strip()
 
-            confirm, text = Licencias.actualizar_licencia(licence, llave, inicio, final)
-            if confirm:
-                self.close()
-                if on_success is not None:
-                    on_success()
-            else:
-                print(text)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_license_on_success = on_success
+
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Licencias.actualizar_licencia, licence, llave, inicio, final)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._license_action = "actualizar"
+            worker.finished.connect(self._on_license_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_license_thread = thread
+            self._add_license_worker = worker
+            thread.start()
             
         after.clicked.connect(lambda: actualizar(identity, key, startdate, enddate))
 
-    def modificarLic(self, identity, on_success=None):
+    def modificarLic(self, window, identity, on_success=None):
+        #Función de la licencia a modificar
+        confirm, list = Licencias.licencia_especifica(identity)
+
+        if not confirm:
+            Alert(
+                parent = self.windowFilePath,
+                type = "Error",
+                title = "Error al llamar la licencia",
+                message = str(list),
+                alert_type = AlertType.ERROR,
+                actions = (AlertAction.OK,),
+            ).exec()
+            return
+
         # Configuración de la pantalla
         self.setWindowTitle("Modificar licencia")
 
@@ -1823,9 +2199,6 @@ class Subpantalla(QWidget):
         panel = QFrame(self)
         panel.setObjectName("modifyPanel")
         self.add_panel(panel)
-
-        #Función de la licencia a modificar
-        _, list = Licencias.licencia_especifica(identity)
 
         #Layout del panel
         panel_layout = QGridLayout(panel)
@@ -2092,12 +2465,30 @@ class Subpantalla(QWidget):
             date = start.text().strip()
             cad = end.text().strip()            
 
-            check, text = Licencias.modificar_licencia(ide, cli, cat, mail, pas, code, date, cad)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_license_on_success = on_success
 
-            if check:
-                self.close()
-                if on_success is not None:
-                    on_success()
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Licencias.modificar_licencia, ide, cli, cat, mail, pas, code, date, cad)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._license_action = "modificar"
+            worker.finished.connect(self._on_license_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_license_thread = thread
+            self._add_license_worker = worker
+            thread.start()
             
         after.clicked.connect(lambda: modificar(identity, owner, category, mail, password, key, startdate, enddate))
 
@@ -2228,7 +2619,7 @@ class Subpantalla(QWidget):
         )
         thread.start()
 
-    def crearCliente(self, on_success=None):
+    def crearCliente(self, window, on_success=None):
         # Configuración de la pantalla
         self.setWindowTitle("Crear licencia")
 
@@ -2321,18 +2712,34 @@ class Subpantalla(QWidget):
             correo = mail.text().strip()
             telefono = phone.text().strip()
 
-            verify, message = Clientes.crear_cliente(nombre, correo, telefono)
-            
-            if verify:
-                self.close()
-                if on_success is not None:
-                    on_success()
-            else:
-                print(message)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_client_on_success = on_success
+
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Clientes.crear_cliente, nombre, correo, telefono)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._client_action = "crear"
+            worker.finished.connect(self._on_client_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_client_thread = thread
+            self._add_client_worker = worker
+            thread.start()
 
         after.clicked.connect(lambda: conexion(name, mail, numb))
 
-    def modificarCliente(self, uuid, on_success=None):
+    def modificarCliente(self, window, uuid, on_success=None):
         # Configuración de la pantalla
         self.setWindowTitle("Modificar licencia")
 
@@ -2431,12 +2838,29 @@ class Subpantalla(QWidget):
             email = mail.text().strip()
             numb = number.text().strip()
 
-            verify, _ = Clientes.modificar_cliente(ide, nick, email, numb)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_client_on_success = on_success
 
-            if verify:
-                self.close()
-                if on_success is not None:
-                    on_success()
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Clientes.modificar_cliente, ide, nick, email, numb)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._client_action = "modificar"
+            worker.finished.connect(self._on_client_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
 
-            
+            #Creación del componente
+            self._add_client_thread = thread
+            self._add_client_worker = worker
+            thread.start()
+
         after.clicked.connect(lambda: conexion(uuid, name, mail, numb))

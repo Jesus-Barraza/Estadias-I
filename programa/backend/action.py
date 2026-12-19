@@ -202,12 +202,18 @@ class Clients():
     def cancelar_cliente(cli_uuid):
         try:
             with closing(sqlite3.connect(str(DATABASE_PATH))) as conexion:
-                conexion.execute("""DELETE FROM clients
-                    WHERE cli_uuid = ?
-                """,
-                [cli_uuid, ]
-                )
-                conexion.commit()
+                conexion.execute("PRAGMA foreign_keys = ON")
+                with conexion:
+                    conexion.execute(
+                        "DELETE FROM licenses WHERE fk_cli_uuid = ?",
+                        [cli_uuid],
+                    )
+                    cursor = conexion.execute(
+                        "DELETE FROM clients WHERE cli_uuid = ?",
+                        [cli_uuid],
+                    )
+                    if cursor.rowcount != 1:
+                        raise ValueError("No se encontró el cliente")
             return True
         except Exception as e:
             print("Error:", e)

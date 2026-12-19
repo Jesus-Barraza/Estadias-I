@@ -1,5 +1,14 @@
 #Importaciones
-from PySide6.QtCore import Qt, QSize, QEvent, QSettings
+from PySide6.QtCore import (
+    Qt,
+    QSize,
+    QEvent,
+    QSettings,
+    QObject,
+    Signal,
+    QThread,
+    Slot
+)
 from PySide6.QtWidgets import (
     QWidget,
     QFrame,
@@ -16,12 +25,71 @@ from PySide6.QtWidgets import (
     QTextEdit,
     QSizePolicy,
 )
-from PySide6.QtGui import QIcon, QPixmap # type: ignore[import-not-found]
 from .component.SwitchCheckBox import SwitchCheckBox
 from .model.extras_funct import Categorias, Administracion, Users
+from .component.message import AlertAction, AlertType, Alert
+from .component.loading import LoadingScreen, LoadingSpinner
 from backend.db.copiadb import copiar_base_datos, restaurar_base_datos
 from pathlib import Path
 import sqlite3
+
+#Funciones del programa general para las pantallas de carga
+class ListsReceiver(QObject):
+    def __init__(self, interfaz, window, frame, search, spinner, thread, worker, renderer):
+        super().__init__(frame.parentWidget())
+        self.interfaz = interfaz
+        self.window = window
+        self.frame = frame
+        self.search = search
+
+        self.spinner = spinner
+        self.thread = thread
+        self.worker = worker
+        self.renderer = renderer
+
+    @Slot(object)
+    def show_result(self, result):
+        self.frame.removeWidget(self.spinner)
+        self.spinner.deleteLater()
+
+        confirm, data = result
+
+        if not confirm:
+            Alert(
+                parent=self.window,
+                type="Error",
+                title="Error al cargar la lista",
+                message=str(data),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        self.interfaz.clear_layout(self.frame)
+        self.renderer(
+            self.window,
+            self.frame,
+            self.search,
+            confirm,
+            data,
+        )
+
+#Función para el resto de funciones
+class ActionWorker(QObject):
+    finished = Signal(object)
+
+    #Preguntar por los datos
+    def __init__(self, function, *args, **kwargs):
+        super().__init__()
+        self.function = function
+        self.args = args
+        self.kwargs = kwargs
+
+    #El slot
+    @Slot()
+    def action(self):
+        result = self.function(*self.args, **self.kwargs)
+        self.finished.emit(result)
 
 #Funciones del modo oscuro (enserio)
 def dark_mode_enabled():
@@ -42,6 +110,21 @@ class Extras():
     def __init__(self, window, function):
         # Datos de la pantalla y abrir menu principal
         super().__init__()
+
+        self.on_success = None
+        
+        self._delete_loading = None
+        self._delete_thread = None
+        self._delete_worker = None
+        self._delete_window = None
+        self._delete_on_success = None
+
+        self._admin_loading = None
+        self._admin_thread = None
+        self._admin_worker = None
+        self._admin_window = None
+        self._admin_on_success = None
+
         window.setWindowTitle("Categoría de licencias")
         #window.setMaximumSize(1920, 1080)
         window.setMinimumSize(1280, 720)
@@ -53,6 +136,162 @@ class Extras():
                 self.menuAdmin(window)
             case "settings":
                 self.menuConfig(window)
+
+    def cargar_listas(self, window, frame, search, query, renderer, *args):
+        #item de la pantalla de carga
+        spinner = LoadingSpinner(frame.parentWidget())
+        frame.insertWidget(0, spinner, alignment=Qt.AlignmentFlag.AlignCenter)
+        spinner.show()
+
+        #El hilo y trabajador de la pantalla de carga
+        thread = QThread(window)
+        worker = ActionWorker(query, *args)
+        receiver = ListsReceiver(
+            self, window, frame, search, spinner, thread, worker, renderer
+        )
+
+        #Las acciones del abro hilo (¿Qué habrá pasado con el canal de abro hilo?)
+        worker.moveToThread(thread)
+        thread.started.connect(worker.action)
+        worker.finished.connect(receiver.show_result)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(receiver.deleteLater)
+        thread.start()
+
+    def admin(self, window, function, on_success=None, *args):
+        loading = LoadingScreen(window)
+        loading.setGeometry(window.rect())
+        loading.loading_screen(window)
+        loading.show()
+        loading.raise_()
+
+        thread = QThread(window)
+        worker = ActionWorker(function, *args)
+
+        self._admin_loading = loading
+        self._admin_thread = thread
+        self._admin_worker = worker
+        self._admin_window = window
+        self._admin_on_success = on_success
+
+        worker.moveToThread(thread)
+        thread.started.connect(worker.action)
+        worker.finished.connect(self._on_admin)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.start()
+
+    @Slot(object)
+    def _on_admin(self, result):
+        loading = self._admin_loading
+        self._admin_loading = None
+        if loading is not None:
+            loading.close()
+
+        window = self._admin_window
+        self._admin_window = None
+
+        if isinstance(result, tuple):
+            confirm, msg = result
+        else:
+            confirm = bool(result)
+            msg = "La operación se realizó con éxito" if confirm else "No se pudo completar la eliminación"
+
+        if not confirm:
+            Alert(
+                parent=window,
+                type="Error",
+                title="Error de la función de admin",
+                message=str(msg),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        callback = self._admin_on_success
+        self._admin_on_success = None
+        if callback is not None:
+            callback()
+
+    def eliminar(self, window, function, on_success=None, *args):
+        action = Alert(
+            parent=window,
+            type="Advertencia",
+            title="¿Estás seguro de eliminar?",
+            message="Esta acción no se puede deshacer.",
+            alert_type=AlertType.WARNING,
+            actions=(AlertAction.ACCEPT, AlertAction.CANCEL),
+        ).exec()
+
+        if action != AlertAction.ACCEPT:
+            return
+
+        loading = LoadingScreen(window)
+        loading.setGeometry(window.rect())
+        loading.loading_screen(window)
+        loading.show()
+        loading.raise_()
+
+        thread = QThread(window)
+        worker = ActionWorker(function, *args)
+
+        self._delete_loading = loading
+        self._delete_thread = thread
+        self._delete_worker = worker
+        self._delete_window = window
+        self._delete_on_success = on_success
+
+        worker.moveToThread(thread)
+        thread.started.connect(worker.action)
+        worker.finished.connect(self._on_eliminar)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.start()
+    
+    @Slot(object)
+    def _on_eliminar(self, result):
+        loading = self._delete_loading
+        self._delete_loading = None
+        if loading is not None:
+            loading.close()
+
+        window = self._delete_window
+        self._delete_window = None
+
+        if isinstance(result, tuple):
+            confirm, msg = result
+        else:
+            confirm = bool(result)
+            msg = "La operación se realizó con éxito" if confirm else "No se pudo completar la eliminación"
+
+        if not confirm:
+            Alert(
+                parent=window,
+                type="Error",
+                title="Error al eliminar",
+                message=str(msg),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        Alert(
+            parent=window,
+            type="Información",
+            title="Eliminación completada",
+            message=str(msg),
+            alert_type=AlertType.INFORMATION,
+            actions=(AlertAction.OK,),
+        ).exec()
+
+        callback = self._delete_on_success
+        self._delete_on_success = None
+        if callback is not None:
+            callback()
 
     def superiorBar(self, window, main, text):
         #Layout de la parte superior del texto
@@ -116,11 +355,9 @@ class Extras():
     def lista_usuarios(self, window, frame, search, confirm, list):
         #Función para refrescar la lista
         def refresh_usuarios():
-            confirm, list = Users.scroll_users()
             if search is not None:
                 search.clear()
-            self.clear_layout(frame)
-            self.lista_usuarios(window, frame, search, confirm, list)
+            self.cargar_listas(window, frame, search, Users.scroll_users, self.lista_usuarios)
 
         if confirm and list:
             for i in range(len(list)):
@@ -178,8 +415,12 @@ class Extras():
 
                 #Función de conceder admin
                 def concede(ide):
-                    Administracion.cambiar_admin(ide)
-                    refresh_usuarios()
+                    self.admin(
+                        window,
+                        Administracion.cambiar_admin,
+                        refresh_usuarios,
+                        ide
+                    )
 
                 admin_btn.clicked.connect(
                     lambda _checked=False, us_id = list[i][0]: concede(us_id)
@@ -194,7 +435,7 @@ class Extras():
                 #Función de cambiar contraseña
                 def cambiar(ide):
                     self.show_subscreen(
-                        window, lambda screen: screen.cambiarContrasena(ide, on_success=refresh_usuarios),
+                        window, lambda screen: screen.cambiarContrasena(ide, window, on_success=refresh_usuarios),
                         (910, 683),
                         (1365, 1025)
                     )
@@ -212,7 +453,7 @@ class Extras():
                 #Función para modificar usuario
                 def modificar(ide):
                     self.show_subscreen(
-                        window, lambda screen: screen.modificarUser(ide, on_success=refresh_usuarios),
+                        window, lambda screen: screen.modificarUser(ide, window, on_success=refresh_usuarios),
                         (910, 683),
                         (1365, 1025)
                     )
@@ -229,8 +470,12 @@ class Extras():
 
                 #Función para borrar usuario
                 def retirar(ide):
-                    Administracion.eliminar_cuenta(ide)
-                    refresh_usuarios()
+                    self.eliminar(
+                        window,
+                        Administracion.eliminar_cuenta,
+                        refresh_usuarios,
+                        ide
+                    )
 
                 delete_btn.clicked.connect(
                     lambda _checked=False, us_id = list[i][0]: retirar(us_id)
@@ -252,13 +497,16 @@ class Extras():
 
     def lista_categorias(self, window, frame, search, confirm, list):
         #Función para refrescar la lista
-        def refresh_categorias():
-            confirm, list = Categorias.lista_categorias()
+        def refresh_categories():
             if search is not None:
                 search.clear()
-            self.clear_layout(frame)
-            self.lista_categorias(window, frame, search, confirm, list)
-
+            self.cargar_listas(
+                window,
+                frame,
+                search,
+                Categorias.lista_categorias,
+                self.lista_categorias,
+            )
         if confirm and list:
             for i in range(len(list)):
                 #Contenedor de cartas
@@ -303,14 +551,26 @@ class Extras():
                 cat_per.setWordWrap(True)
                 cat_data.addWidget(cat_per, alignment= Qt.AlignmentFlag.AlignRight)
 
-                cat_frame.addLayout(cat_data, 1)
-                cat_frame.addStretch(1)
+                cat_frame.addLayout(cat_data)
 
                 #Descripción
+                desc_scroll = QScrollArea()
+                desc_scroll.setObjectName("description_scroll")
+                desc_scroll.setWidgetResizable(True)
+                desc_scroll.setFrameShape(QFrame.Shape.NoFrame)
+                desc_scroll.setHorizontalScrollBarPolicy(
+                    Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+                )
+                desc_scroll.setVerticalScrollBarPolicy(
+                    Qt.ScrollBarPolicy.ScrollBarAsNeeded
+                )
+
                 desc = QLabel(str(list[i][4]))
                 desc.setObjectName("p3")
                 desc.setWordWrap(True)
-                cat_frame.addWidget(desc, alignment=Qt.AlignmentFlag.AlignCenter)
+                desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                desc_scroll.setWidget(desc)
+                cat_frame.addWidget(desc_scroll, 1)
 
                 #url
                 url = QLabel(str(list[i][5]))
@@ -318,7 +578,6 @@ class Extras():
                 url.setWordWrap(True)
                 url.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                 cat_frame.addWidget(url, alignment=Qt.AlignmentFlag.AlignCenter)
-                cat_frame.addStretch(1)
 
                 #Layouts para las acciones de los botones
                 action = QHBoxLayout()
@@ -334,7 +593,7 @@ class Extras():
                 #Función para modificar usuario
                 def modificar(ide):
                     self.show_subscreen(
-                        window, lambda screen: screen.modificarCat(ide, on_success=refresh_categorias),
+                        window, lambda screen: screen.modificarCat(ide, window, on_success=refresh_categories),
                         (910, 683),
                         (1365, 1025)
                     )
@@ -351,8 +610,12 @@ class Extras():
 
                 #Función para borrar usuario
                 def retirar(ide):
-                    Categorias.eliminar_categoria(ide)
-                    refresh_categorias()
+                    self.eliminar(
+                        window,
+                        Categorias.eliminar_categoria,
+                        refresh_categories,
+                        ide
+                    )
 
                 delete_btn.clicked.connect(
                     lambda _checked=False, cat_id = list[i][0]: retirar(cat_id)
@@ -413,15 +676,18 @@ class Extras():
         #Función del botón de agregar clientes
         def refresh_categories():
             search.clear()
-            check, categories = Categorias.lista_categorias()
-            self.clear_layout(cat_frame)
-            self.lista_categorias(
-                window, cat_frame, search, check, categories
+            self.cargar_listas(
+                window,
+                cat_frame,
+                search,
+                Categorias.lista_categorias,
+                self.lista_categorias,
             )
 
         def add():
             self.show_subscreen(
-                window, lambda screen: screen.crearCat(on_success=refresh_categories),
+                window,
+                lambda screen: screen.crearCat(window, on_success=refresh_categories),
                 (910, 683),
                 (1365, 1025),
             )
@@ -458,9 +724,14 @@ class Extras():
 
         #Función del botón de buscar
         def search_client(_checked=False):
-            check, group = Categorias.busqueda_categorias(search.text().strip())
-            self.clear_layout(cat_frame)
-            self.lista_categorias(window, cat_frame, search, check, group)
+            self.cargar_listas(
+                window,
+                cat_frame,
+                search,
+                Categorias.busqueda_categorias,
+                self.lista_categorias,
+                search.text().strip(),
+            )
 
         search_btn.clicked.connect(search_client)
         search.returnPressed.connect(search_client)
@@ -501,8 +772,13 @@ class Extras():
         main.addLayout(cat_scroll_layout)
 
         #Invocar la lista de items
-        check, group = Categorias.lista_categorias()
-        self.lista_categorias(window, cat_frame, None, check, group)
+        self.cargar_listas(
+            window,
+            cat_frame,
+            None,
+            Categorias.lista_categorias,
+            self.lista_categorias,
+        )
         
     #Ventana de administración
     def menuAdmin(self, window):
@@ -553,7 +829,8 @@ class Extras():
 
         def add():
             self.show_subscreen(
-                window, lambda screen: screen.crearUser(on_success=refresh_users),
+                window,
+                lambda screen: screen.crearUser(window, on_success=refresh_users),
                 (910, 683),
                 (1365, 1025),
             )
@@ -590,9 +867,13 @@ class Extras():
 
         #Función del botón de buscar
         def search_client(_checked=False):
-            check, group = Users.search_users(search.text().strip())
-            self.clear_layout(user_frame)
-            self.lista_usuarios(window, user_frame, search, check, group)
+            self.cargar_listas(
+                window,
+                user_frame,
+                search,
+                Users.search_users,
+                self.lista_usuarios,
+                search.text().strip())
 
         search_btn.clicked.connect(search_client)
         search.returnPressed.connect(search_client)
@@ -628,8 +909,13 @@ class Extras():
         user_scroll_layout.addWidget(user_scroll)
         main.addLayout(user_scroll_layout)
 
-        check, group = Users.scroll_users()
-        self.lista_usuarios(window, user_frame, None, check, group)
+        self.cargar_listas(
+            window,
+            user_frame,
+            None,
+            Users.scroll_users,
+            self.lista_usuarios,
+        )
 
     #Ventana de configuración
     def menuConfig(self, window):
@@ -736,6 +1022,7 @@ class Extras():
         copy.setMinimumSize(QSize(25, 30))
         copy.setToolTip("Crear una copia cifrada que puede restaurarse en otro equipo")
         copy_layout.addWidget(copy, alignment=Qt.AlignmentFlag.AlignRight)
+
         #Botón para restaurar la base de datos 
         restore = QPushButton("Restaurar")
         restore.setObjectName("config_btn")
@@ -843,7 +1130,7 @@ class Extras():
         return screen
 
 
-#Clase de las subpantallas
+#Clasee de las subpantallas
 class Subpantalla(QWidget):
     def __init__(self, parent, min_size, max_size):
         super().__init__(parent)
@@ -852,6 +1139,29 @@ class Subpantalla(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.min_size = min_size
         self.max_size = max_size
+
+        self._add_category_on_success = None
+        self._add_category_thread = None
+        self._add_category_worker = None
+        self._category_step_loading = None
+        self._category_step_thread = None
+        self._category_step_worker = None
+        self._category_step_button = None
+        self._category_step_window = None
+        self._category_step_on_success = None
+        self._category_step_data = None
+
+        self._add_user_on_success = None
+        self._add_user_thread = None
+        self._add_user_worker = None
+        self._user_step_loading = None
+        self._user_step_thread = None
+        self._user_step_worker = None
+        self._user_step_button = None
+        self._user_step_window = None
+        self._user_step_on_success = None
+        self._user_step_data = None
+        self._user_error_label = None
 
         self.overlay_layout = QVBoxLayout(self)
         self.overlay_layout.setContentsMargins(0, 0, 0, 0)
@@ -871,8 +1181,115 @@ class Subpantalla(QWidget):
         panel.setMaximumSize(*self.max_size)
         self.overlay_layout.addWidget(panel, alignment=Qt.AlignmentFlag.AlignCenter)
 
+    @Slot(object)
+    def _on_category_action(self, result):
+        confirm, msg = result
+
+        #Pantalla de carga
+        loading = self._client_loading
+        self._client_loading = None
+        if loading is not None:
+            loading.close()
+
+        #Textos de categoría
+        action = self._category_action or "operación"
+        self._category_action = None
+        action_labels = {
+            "crear": ("crear", "creación"),
+            "modificar": ("modificar", "modificación"),
+        }
+        action_verb, action_noun = action_labels.get(
+            action,
+            (action, action),
+        )
+
+        #Pantalla de error
+        if not confirm:
+            Alert(
+                parent=self,
+                type="Error",
+                title=f"Error al {action_verb}",
+                message=str(msg),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        #Pantalla de confirmación
+        Alert(
+            parent=self,
+            type="Información",
+            title=f"Información de {action_noun}",
+            message=str(msg),
+            alert_type=AlertType.INFORMATION,
+            actions=(AlertAction.OK,),
+        ).exec()
+
+        #Acciones finales
+        self.close()
+        if self._add_category_on_success is not None:
+            callback = self._add_category_on_success
+            self._add_category_on_success = None
+            callback()
+
+    @Slot(object)
+    def _on_admin_action(self, result):
+        confirm, msg = result
+
+        #Pantalla de carga
+        loading = self._client_loading
+        self._client_loading = None
+        if loading is not None:
+            loading.close()
+
+        #Textos de categoría
+        action = self._user_action or "operación"
+        self._user_action = None
+        action_labels = {
+            "crear": ("crear", "creación"),
+            "modificar": ("modificar", "modificación"),
+            "cambiar": ("cambiar", "cambio"),
+        }
+        action_verb, action_noun = action_labels.get(
+            action,
+            (action, action),
+        )
+
+        #Pantalla de error
+        if not confirm:
+            if self._user_error_label is not None:
+                self._user_error_label.setText(str(msg))
+                return
+
+            Alert(
+                parent=self,
+                type="Error",
+                title=f"Error al {action_verb}",
+                message=str(msg),
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            return
+
+        #Pantalla de confirmación
+        Alert(
+            parent=self,
+            type="Información",
+            title=f"Información de {action_noun}",
+            message=str(msg),
+            alert_type=AlertType.INFORMATION,
+            actions=(AlertAction.OK,),
+        ).exec()
+
+        #Acciones finales
+        self.close()
+        if self._add_user_on_success is not None:
+            callback = self._add_user_on_success
+            self._add_user_on_success = None
+            callback()
+
     #Crear categoría de licencia
-    def crearCat(self, on_success = None):
+    def crearCat(self, window, on_success = None):
         # Configuración de la pantalla
         self.setWindowTitle("Crear categoría de licencia")
 
@@ -1012,6 +1429,7 @@ class Subpantalla(QWidget):
         
         #Función del botón de seguir
         def conexion(nombre, tipo, usuarios, descripcion, link, vida):
+            #Componentes de la acción
             name = nombre.text().strip()
             tipe = tipo.text().strip()
             users = usuarios.text().strip()
@@ -1019,17 +1437,35 @@ class Subpantalla(QWidget):
             url = link.text().strip()
             temp = vida.text().strip()
 
-            check, message = Categorias.crear_categoria(name, tipe, users, desc, url, temp)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_category_on_success = on_success
 
-            if check:
-                self.close()
-                if on_success is not None:
-                    on_success()
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Categorias.crear_categoria, name, tipe, users, desc, url, temp)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._category_action = "crear"
+            worker.finished.connect(self._on_category_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_category_thread = thread
+            self._add_category_worker = worker
+            thread.start()
 
         after.clicked.connect(lambda: conexion(name, type, numb, cate, url, per))
 
     #Modificar categoría de licencia
-    def modificarCat(self, ide, on_success = None):
+    def modificarCat(self, ide, window, on_success = None):
         # Configuración de la pantalla
         self.setWindowTitle("Modificar categoría de licencia")
 
@@ -1183,17 +1619,35 @@ class Subpantalla(QWidget):
             url = link.text().strip()
             temp = vida.text().strip()
 
-            check, message = Categorias.modificar_categoria(ide, name, tipe, users, desc, url, temp)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_category_on_success = on_success
 
-            if check:
-                self.close()
-                if on_success is not None:
-                    on_success()
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Categorias.modificar_categoria, ide, name, tipe, users, desc, url, temp)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._category_action = "modificar"
+            worker.finished.connect(self._on_category_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_category_thread = thread
+            self._add_category_worker = worker
+            thread.start()
 
         after.clicked.connect(lambda: conexion(ide, name, type, numb, cate, url, per))
 
     #Modificar usuario
-    def crearUser(self, on_success = None):
+    def crearUser(self, window, on_success = None):
         # Configuración de la pantalla
         self.setWindowTitle("Registrar un nuevo usuario")
 
@@ -1349,7 +1803,9 @@ class Subpantalla(QWidget):
         #Texto de error (por si algo pasa)
         error = QLabel()
         error.setObjectName("err_text")
+        error.setWordWrap(True)
         panel_layout.addWidget(error)
+        self._user_error_label = error
 
         #Layout para los botones
         action = QHBoxLayout()
@@ -1376,22 +1832,42 @@ class Subpantalla(QWidget):
 
         #Función para el botón de seguir
         def conexion(nombre, correo, contrasena, confirmar, error):
+            #componentes de la petición
             name = nombre.text().strip()
             mail = correo.text().strip()
             passw = contrasena.text().strip()
             conf = confirmar.text().strip()
+            error.clear()
 
-            check = Administracion.registrar(name, mail, passw, conf, error)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_user_on_success = on_success
 
-            if check:
-                self.close()
-                if on_success is not None:
-                    on_success()
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Administracion.registrar, name, mail, passw, conf)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._user_action = "crear"
+            worker.finished.connect(self._on_admin_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_user_thread = thread
+            self._add_user_worker = worker
+            thread.start()
 
         after.clicked.connect(lambda: conexion(name, mail, password, confirm, error))
 
     #Crear categoría de licencia
-    def modificarUser(self, ide, on_success = None):
+    def modificarUser(self, ide, window, on_success = None):
         # Configuración de la pantalla
         self.setWindowTitle("Modificar un usuario")
 
@@ -1447,6 +1923,12 @@ class Subpantalla(QWidget):
         mail.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         panel_layout.addWidget(mail, alignment=Qt.AlignmentFlag.AlignHCenter)
 
+        error = QLabel()
+        error.setObjectName("err_text")
+        error.setWordWrap(True)
+        panel_layout.addWidget(error)
+        self._user_error_label = error
+
         #Layout para los botones
         action = QHBoxLayout()
         action.setContentsMargins(0, 0, 0, 0)
@@ -1474,19 +1956,38 @@ class Subpantalla(QWidget):
         def conexion(nombre, correo, admin):
             name = nombre.text().strip()
             mail = correo.text().strip()
+            error.clear()
 
-            check, message = Administracion.modificar_usuario(ide, name, mail, admin)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_user_on_success = on_success
 
-            if check:
-                self.close()
-                if on_success is not None:
-                    on_success()
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Administracion.modificar_usuario, ide, name, mail, admin)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._user_action = "modificar"
+            worker.finished.connect(self._on_admin_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_user_thread = thread
+            self._add_user_worker = worker
+            thread.start()
 
         after.clicked.connect(lambda: conexion(name, mail, textlist[3]))
 
 
     #Cambiar contraseña
-    def cambiarContrasena(self, ide, on_success = None):
+    def cambiarContrasena(self, ide, window, on_success = None):
         # Configuración de la pantalla
         self.setWindowTitle("Cambiar contraseña de un usuario")
 
@@ -1610,7 +2111,9 @@ class Subpantalla(QWidget):
         #Texto de error (por si algo pasa)
         error = QLabel()
         error.setObjectName("err_text")
+        error.setWordWrap(True)
         panel_layout.addWidget(error)
+        self._user_error_label = error
 
         #Layout para los botones
         action = QHBoxLayout()
@@ -1639,12 +2142,31 @@ class Subpantalla(QWidget):
         def conexion(contrasena, confirmar, error):
             passw = contrasena.text().strip()
             conf = confirmar.text().strip()
+            error.clear()
 
-            check = Administracion.cambiar_contrasena(ide, passw, conf, error)
+            #Componentes de la pantalla de carga
+            loading_screen = LoadingScreen(self)
+            self._client_loading = loading_screen
+            loading_screen.setGeometry(self.rect())
+            loading_screen.loading_screen(window)
+            loading_screen.show()
+            loading_screen.raise_()
+            self._add_user_on_success = on_success
 
-            if check:
-                self.close()
-                if on_success is not None:
-                    on_success()
+            #El componente y el hilo para accionar
+            thread = QThread(window)
+            worker = ActionWorker(Administracion.cambiar_contrasena, ide, passw, conf)
+            worker.moveToThread(thread)
+            thread.started.connect(worker.action)
+            self._user_action = "cambiar"
+            worker.finished.connect(self._on_admin_action)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+
+            #Creación del componente
+            self._add_user_thread = thread
+            self._add_user_worker = worker
+            thread.start()
 
         after.clicked.connect(lambda: conexion(password, confirm, error))

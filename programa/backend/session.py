@@ -62,10 +62,10 @@ class Users():
     def scroll_users():
         try:
             with closing(sqlite3.connect(str(DATABASE_PATH))) as conexion:
-                conexion.execute("""SELECT us_id, us_name, us_mail, admin
+                cursor = conexion.execute("""SELECT us_id, us_name, us_mail, admin
                     FROM users
                 """)
-                scroll = conexion.fetchall()
+                scroll = cursor.fetchall()
             return True, scroll
         except Exception as e:
             return False, f"Error: {e}"

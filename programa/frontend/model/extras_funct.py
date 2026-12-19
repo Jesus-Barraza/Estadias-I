@@ -72,15 +72,14 @@ class Usuarios():
 class Administracion():
     #Registrar un nuevo usuario
     @staticmethod
-    def registrar(nombre, correo, contrasena, confirmar, err_text):
+    def registrar(nombre, correo, contrasena, confirmar):
         #Texto de fallo (si falla)
         failtext = "Error al verificar:"
 
         #Verificación de que haya algo
         if not nombre or not correo or not contrasena or not confirmar:
             failtext += "\nIngresa todos los datos."
-            err_text.setText(failtext)
-            return False
+            return False, failtext
 
         #Verificadores de la contraseña
         fail = False
@@ -138,17 +137,10 @@ class Administracion():
 
         #Fallo
         if fail:
-            err_text.setText(failtext)
-            return False
+            return False, failtext
 
         # Si todo cumple        
-        verity, message = Admin.register(nombre, correo, contrasena, 0)
-
-        if not verity:
-            failtext += f"\n {message}"
-            err_text.setText(failtext)
-            return False
-        return True
+        return Admin.register(nombre, correo, contrasena, 0)
 
     #Función para modificar usuarios (no contraseña)
     @staticmethod
@@ -163,13 +155,12 @@ class Administracion():
 
     #Función para cambiar la contraseña
     @staticmethod
-    def cambiar_contrasena(ide, contrasena, confirmar, err_text): 
+    def cambiar_contrasena(ide, contrasena, confirmar): 
         failtext = "Error al verificar: "
         
         if not contrasena or not confirmar:
             failtext += "\nIngresa todos los datos."
-            err_text.setText(failtext)
-            return False
+            return False, failtext
 
         #Verificadores de la contraseña
         fail = False
@@ -222,17 +213,10 @@ class Administracion():
 
         #Fallo
         if fail:
-            err_text.setText(failtext)
-            return False
+            return False, failtext
 
         # Si todo cumple        
-        verity, message = Admin.cambiar_contrasena(ide, contrasena)
-
-        if not verity:
-            failtext += f"\n {message}"
-            err_text.setText(failtext)
-            return False
-        return True
+        return Admin.cambiar_contrasena(ide, contrasena)
 
     #Función para asignar admin
     @staticmethod

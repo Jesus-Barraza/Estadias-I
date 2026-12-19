@@ -70,7 +70,14 @@ class BuscarAdminWorker(QObject):
 
     @Slot()
     def run(self):
-        existe, error = buscar_admin()
+        try:
+            existe, error = buscar_admin()
+        except Exception as error:
+            self.completed.emit(
+                False,
+                f"No se pudo verificar la cuenta administradora: {error}",
+            )
+            return
         self.completed.emit(existe, error)
 
 
@@ -81,6 +88,7 @@ class Interface(QObject):
         self.window = window
         self._admin_thread = None
         self._admin_worker = None
+        self._admin_loading = None
         window.setWindowTitle("Programa de licencias")
         #window.setMaxumumSize(1920, 1080)
         window.setMinimumSize(1280, 720)
@@ -89,7 +97,7 @@ class Interface(QObject):
         css = style_path.read_text(encoding="utf-8")
         window.setStyleSheet(css)
         self.mainmenu(window)
-        self.update_screeb = ActualizarPantalla(window)
+        self.update_screen = ActualizarPantalla(window)
         self.update_button.clicked.connect(self.update_screen.comprobar_manualmente)
 
         #Inicio de verificación de admin
@@ -97,6 +105,13 @@ class Interface(QObject):
 
     #Función de admin
     def _start_admin_check(self):
+        loading = LoadingScreen(self.window)
+        loading.setGeometry(self.window.rect())
+        loading.loading_screen(self.window)
+        loading.show()
+        loading.raise_()
+        self._admin_loading = loading
+
         #La cadena y el worker
         thread = QThread(self.window)
         worker = BuscarAdminWorker()
@@ -117,24 +132,30 @@ class Interface(QObject):
     #Función de slot de admin
     @Slot(bool, str)
     def _on_admin_checked(self, existe, error):
-        if not existe:
+        loading = self._admin_loading
+        self._admin_loading = None
+        if loading is not None:
+            loading.close()
+
+        if error:
+            Alert(
+                parent=self.window,
+                type="Error",
+                title="Error de la base de datos",
+                message=error,
+                alert_type=AlertType.ERROR,
+                actions=(AlertAction.OK,),
+            ).exec()
+            self.update_screen.comprobar_al_inicio()
+        elif not existe:
             registration_screen = self.show_subscreen(
                 self.window,
                 lambda screen: screen.registro(),
                 (700, 550),
                 (1195, 800),
             )
-            if error:
-                Alert(
-                    parent=self.window,
-                    type="Error",
-                    title="Error de la base de datos",
-                    message=error,
-                    alert_type=AlertType.ERROR,
-                    actions=(AlertAction.OK,),
-                ).exec()
             registration_screen.destroyed.connect(
-                self.update_screen.comprobar_al_inicio()
+                self.update_screen.comprobar_al_inicio
             )
         else:
             self.update_screen.comprobar_al_inicio()
