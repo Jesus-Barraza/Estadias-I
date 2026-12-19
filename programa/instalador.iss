@@ -3,7 +3,7 @@
 ; Non-commercial use only.
 
 #define MyAppName "Programa de licencias"
-#define MyAppVersion "0.9.1"
+#define MyAppVersion "0.9.2"
 #define MyAppPublisher "Jesus-Barraza"
 #define MyAppURL "https://github.com/Jesus-Barraza/Estadias-I/releases/latest"
 #define MyAppExeName "Programa-de-Licencias.exe"

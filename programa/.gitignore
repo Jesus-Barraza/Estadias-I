@@ -1,6 +1,9 @@
 #carpetas
 /legal/
+/__pycache__/
 */__pycache__/
+**/__pycache__/
+*.pyc
 
 #copias
 *-copy.py
@@ -20,6 +23,3 @@ testdb.py
 /build/
 /dist/
 /Output/
-
-#caché
-/__pycache__/

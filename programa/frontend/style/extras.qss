@@ -52,28 +52,32 @@ QScrollArea#scroller {
     background-color: #D9D9D9;
 }
 
-QScrollArea#scroller QWidget#secondary_frame {
+QScrollArea#scroller QWidget#secondary_frame, QScrollArea#description_scroll {
     background-color: #D9D9D9;
 }
 
-QScrollArea#scroller QScrollBar:vertical {
+QScrollArea#scroller QScrollBar:vertical, QScrollArea#description_scroll QScrollBar:vertical {
     width: 18px;
     background-color: #D9D9D9;
     margin: 0px;
 }
 
-QScrollArea#scroller QScrollBar:handle:vertical {
+QScrollArea#scroller QScrollBar:handle:vertical,
+QScrollArea#description_scroll QScrollBar:handle:vertical {
     min-height: 40px;
     background-color: #606060;
     border-radius: 8px;
 }
 
-QScrollArea#scroller QWidget#qt_scrollarea_viewport {
+QScrollArea#scroller QWidget#qt_scrollarea_viewport,
+QScrollArea#description_scroll QWidget#qt_scrollarea_viewport {
     background-color: #D9D9D9;
 }
 
 QScrollArea#scroller QScrollBar::add-page:vertical,
-QScrollArea#scroller QScrollBar::sub-page:vertical {
+QScrollArea#scroller QScrollBar::sub-page:vertical,
+QScrollArea#description_scroll QScrollBar::add-page:vertical,
+QScrollArea#description_scroll QScrollBar::sub-page:vertical {
     background-color: #D9D9D9;
 }
 

@@ -78,7 +78,7 @@ class Clientes():
     def nombre_cliente(ide):
         confirm, name = Clients.name_cliente(ide)
 
-        return name[0]
+        return confirm, name[0]
 
     #Función para seleccionar a un cliente específico
     def cliente_especifico(ide):
@@ -125,21 +125,21 @@ class Categorias():
         confirm, textlist = Licenses_categories.category_name(ide)
 
         if textlist is None:
-            return ""
+            return False, "No se encontró a nadie de la lista"
 
         if isinstance(textlist, tuple):
-            nametext = f"{textlist[0]} {textlist[1]}"
+            nametext = confirm, f"{textlist[0]} {textlist[1]}"
             return nametext
 
-        return textlist
+        return confirm, textlist
 
     def hipervinculo_categoria(ide):
         confirm, textlist = Licenses_categories.category_link(ide)
 
         if confirm and textlist:
-            return textlist[0]
+            return confirm, textlist[0]
 
-        return None
+        return confirm, None
 
 #Clase de licencias
 class Licencias():
